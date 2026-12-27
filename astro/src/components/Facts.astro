@@ -1,0 +1,5 @@
+---
+interface Props { rows: ([string, string | number, string?] | false | undefined | null | '' | 0)[] }
+const rows = Astro.props.rows.filter(Boolean) as [string, string | number, string?][];
+---
+<dl class="facts">{rows.map(([k, v, href]) => <div><dt>{k}</dt><dd>{href ? <a href={href} {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>{v}</a> : v}</dd></div>)}</dl>

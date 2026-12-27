@@ -1,0 +1,6 @@
+---
+import Section from './Section.astro';
+interface Props { title: string; qa: [string, string][] }
+const { title, qa } = Astro.props;
+---
+<Section title={title}><div class="faq rows">{qa.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></Section>

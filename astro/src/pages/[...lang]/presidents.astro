@@ -1,0 +1,6 @@
+---
+import Leaders from '../../components/Leaders.astro';
+import { langPaths } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+---
+<Leaders lang={Astro.props.lang} page="presidents" />

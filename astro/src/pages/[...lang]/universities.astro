@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Filter from '../../components/Filter.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { paths, universities } from '../../lib/data';
+import { abs, addr, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('Universities') }];
+---
+<Base lang={lang} path="universities" seo={{ ...pageSeo(i, 'universities'), crumbs, ld: [ld.list('Top Universities in Bangladesh', universities.map((u) => ({ '@type': 'CollegeOrUniversity', name: u.name, description: u.desc, url: abs(i, paths.university(u)), foundingDate: String(u.established), address: addr(u.city) })))] }}>
+  <Head lang={lang} title={t('Universities of Bangladesh')} crumbs={crumbs} motif="book" lead={t('The top public and private universities in Bangladesh - from the century-old University of Dhaka to fast-growing private campuses in Dhaka, Chattogram, Sylhet and Rajshahi.')} />
+  <div class="wrap" style="padding-top:1.2rem">
+    <Filter lang={lang} label={t('Search universities')} placeholder={t('Try “Dhaka”, “engineering”, “BRAC” or “Chattogram”…')} chips={[['all', t('Everything')], ['public', t('Public')], ['private', t('Private')]]} total={universities.length} unit={t('universities.')} />
+    <div class="rows">{universities.map((u) => <a class="row uni" href={i.url(paths.university(u))} data-group={u.category} data-item={[u.name, u.short, u.bn, u.type, t(u.type), u.city, u.district, u.desc].join(' ').toLowerCase()}><b class="out num">{i.d(u.established)}</b><div><h3>{i.name(u)} <span class="dim">{u.short}</span></h3><p>{i.f(u, 'desc')}</p></div><p>{t(u.category === 'public' ? 'Public' : 'Private')}, {t(u.type)}<br />{u.city}</p></a>)}</div>
+    <p class="note" data-none hidden>{t('Nothing matches that search. Try “public”, “private”, “engineering” or a city name.')}</p>
+  </div>
+</Base>
+<style>.uni { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 14rem; gap: .3rem 1.5rem; } .uni .out { font-size: 1.9rem; color: var(--accent); } .uni h3 span { font-weight: 500; } @media (max-width: 48rem) { .uni { grid-template-columns: 1fr; } .uni .out { font-size: 1.4rem; } }</style>

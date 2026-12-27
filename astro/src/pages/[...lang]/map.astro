@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quilt from '../../components/Quilt.astro';
+import Section from '../../components/Section.astro';
+import Facts from '../../components/Facts.astro';
+import geo from '../../data/geo.json';
+import { i18n, langPaths, slug, type Lang } from '../../lib/i18n';
+import { districtBy, districts, divisions, paths, places, travel } from '../../lib/data';
+import { abs, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, g = places.geography;
+const xy = (lat: number, lon: number) => [+(((lon - 87.9) / 4.9) * geo.w).toFixed(1), +(((26.8 - lat) / 6.3) * geo.h).toFixed(1)];
+const dn = (n: string) => { const d = districtBy.get(n); return d ? i.name(d) : n; };
+const DIR: Record<string, string> = { North: 'উত্তর', South: 'দক্ষিণ', East: 'পূর্ব', West: 'পশ্চিম' };
+const layers = [
+  { id: 'travel', label: l('Destinations', 'দর্শনীয় স্থান'), color: '#f2a90f', pins: travel.map((p) => ({ n: i.name(p), k: t(p.type), at: xy(p.lat, p.lon), r: [[t('District'), dn(p.district)], [t('Best time'), i.season(p.best)]], x: i.f(p, 'desc'), u: i.url(paths.travel(p)) })) },
+  { id: 'peak', label: l('Peaks', 'পাহাড়চূড়া'), color: '#e8203c', pins: places.mountains.map((m: any) => ({ n: m.name, k: l('Mountain', 'পাহাড়'), at: xy(m.lat, m.lon), r: [[l('Height', 'উচ্চতা'), i.n(m.height) + ' m'], [t('District'), dn(m.district)]], x: m.note, u: i.url('mountains') })) },
+  { id: 'air', label: t('Airports'), color: '#4f7be0', pins: places.airports.map((a: any) => ({ n: t(a.name), k: `${t('Airport')} ${a.code}`, at: xy(a.lat, a.lon), r: [[t('City'), dn(a.city)], [t('Type'), t(a.type)]], x: '', u: i.url('transport') })) },
+  { id: 'port', label: l('Ports', 'বন্দর'), color: '#12a5b5', pins: places.ports.map((p: any) => ({ n: t(p.name), k: t(p.type), at: xy(p.lat, p.lon), r: [], x: t(p.note), u: i.url('transport') })) },
+  { id: 'edge', label: l('Extreme points', 'প্রান্তবিন্দু'), color: '#ffffff', pins: Object.entries(g.extremes as Record<string, any>).map(([dir, p]) => ({ n: p.name, k: l(`${dir}ernmost point`, `সর্ব ${DIR[dir]} বিন্দু`), at: xy(p.lat, p.lon), r: [[t('Coordinates'), i.coords(p.lat, p.lon, 3)]], x: '', u: i.url('geography') })) },
+];
+const info = Object.fromEntries(districts.map((d) => [slug(d.name), { n: i.tf('%s District', i.name(d)), k: i.tf('%s Division', t(d.division)), at: (geo.centers as any)[slug(d.name)], r: [[t('Area'), `${i.n(d.area)} ${t('km²')}`], [t('Population'), i.n(d.population)], [t('Upazilas'), i.n(d.upazilas)]], x: i.f(d, 'famous'), u: i.url(paths.district(d)) }]));
+const data = { d: info, p: Object.fromEntries(layers.map((x) => [x.id, x.pins])) };
+---
+<Base lang={lang} path="map" english seo={{ ...pageSeo(i, 'map'), crumbs: [{ name: t('Home'), path: '' }, { name: t('Map') }], ld: [ld.thing({ '@type': 'Map', name: 'Interactive Map of Bangladesh', url: abs(i, 'map'), about: { '@type': 'Country', name: 'Bangladesh' } })] }}>
+  <div class="cloth stage"><div class="wrap">
+    <div class="side">
+      <h1>{l('Bangladesh, patch by patch', 'বাংলাদেশ, টুকরো টুকরো')}</h1>
+      <label class="find">{l('Go to', 'খুঁজুন')}
+        <select class="input" id="jump"><option value="">{l('A district or place', 'একটি জেলা বা স্থান')}</option>
+          <optgroup label={t('Districts')}>{districts.map((d) => <option value={'d:' + slug(d.name)}>{i.name(d)}</option>)}</optgroup>
+          {layers.map((x) => <optgroup label={x.label}>{x.pins.map((p: any, k: number) => <option value={`${x.id}:${k}`}>{p.n}</option>)}</optgroup>)}
+        </select></label>
+      <div class="card" id="card" aria-live="polite" hidden></div>
+      <p id="hint">{l('Choose any district for its facts, or switch on a layer to see what lies inside it. Pinch, or hold Ctrl and scroll, to zoom.', 'যেকোনো জেলা বেছে নিলে তার তথ্য দেখা যাবে। ভেতরে কী আছে দেখতে একটি স্তর চালু করুন। বড় করতে দুই আঙুলে টানুন, অথবা Ctrl চেপে স্ক্রল করুন।')}</p>
+      <fieldset><legend>{l('Layers', 'স্তর')}</legend>{layers.map((x) => <label><input type="checkbox" value={x.id} checked={x.id === 'travel'} /><i style={`background:${x.color}`}></i>{x.label} <span>{i.n(x.pins.length)}</span></label>)}</fieldset>
+    </div>
+    <div class="map" id="map">
+      <Quilt lang={lang} pad={false} label={t('Interactive map')} echo={['#ffffff', '#ffd05a', '#ff8fa0']}>
+        {layers.map((x) => <g data-layer={x.id} style={x.id === 'travel' ? undefined : 'display:none'}>{x.pins.map((p: any, k: number) => <a href={p.u} {...{ transform: `translate(${p.at.join(' ')})` }} data-pin={`${x.id}:${k}`} tabindex="-1" aria-label={p.n} class="pin"><g class="k"><circle r="13" fill="transparent" /><circle class="dot" r="5.5" fill={x.color} /></g></a>)}</g>)}
+      </Quilt>
+      <div class="zoom"><button type="button" data-z="1.5" aria-label={l('Zoom in', 'বড় করুন')}>+</button><button type="button" data-z=".667" aria-label={l('Zoom out', 'ছোট করুন')}>–</button><button type="button" data-z="0" aria-label={l('Reset', 'আগের মতো')}>↺</button></div>
+    </div>
+  </div></div>
+  <div class="edge" aria-hidden="true"></div>
+  <Section title={l('The eight divisions', 'আট বিভাগ')}>
+    <div class="table"><table><thead><tr><th>{t('Division')}</th><th class="r">{t('Established')}</th><th class="r">{t('Area (km²)')}</th><th class="r">{t('Population')}</th><th class="r">{t('Districts')}</th></tr></thead>
+      <tbody>{divisions.map((d) => <tr><td><i class="sw" style={`background:${d.color}`}></i><a href={i.url(paths.division(d.name))}>{t(d.name)}</a></td><td class="r">{i.d(d.established)}</td><td class="r">{i.n(d.area)}</td><td class="r">{i.n(d.population)}</td><td class="r">{i.n(d.districts.length)}</td></tr>)}</tbody></table></div>
+  </Section>
+  <Section title={l('Country at a glance', 'এক নজরে দেশ')} more={[l('Geography in full', 'বিস্তারিত ভূগোল'), i.url('geography')]}>
+    <div class="cols" style="--min:22rem">
+      <Facts rows={[[l('Region', 'অঞ্চল'), l(g.subregion, 'দক্ষিণ এশিয়া')], [l('Total area', 'মোট আয়তন'), `${i.n(g.area_km2)} ${t('km²')}`], [l('Coastline', 'উপকূলরেখা'), `${i.n(g.coastline_km)} ${t('km')}`]]} />
+      <Facts rows={[[l('Land border', 'স্থলসীমান্ত'), `${i.n(g.land_border_km)} ${t('km')}`], [l('Highest point', 'সর্বোচ্চ বিন্দু'), `${g.highest_point.name}, ${i.n(g.highest_point.height_m)} m`], [t('Time zone'), 'UTC+06:00']]} />
+    </div>
+    <p class="note" style="margin-top:1.5rem">{l('Boundaries are simplified for exploration and are not a statement on any border. Pins mark district headquarters and landmark coordinates.', 'সীমানা দেখার সুবিধার জন্য সরলীকৃত, কোনো সীমান্ত বিষয়ে মতামত নয়। পিনগুলো স্থানের স্থানাঙ্ক দেখায়।')}</p>
+  </Section>
+  <script is:inline type="application/json" id="mapdata" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <template id="open">{l('Open the full page', 'পুরো পাতা খুলুন')}</template>
+</Base>
+<style>
+  .stage .wrap { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 2.5rem; padding-block: 2.2rem; }
+  .side { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 1.3rem; }
+  .side h1 { font-size: clamp(2.2rem, 3.6vw, 3.2rem); }
+  .side p { margin: 0; }
+  .find { font-weight: 600; display: grid; gap: .3rem; }
+  .find select { color: var(--ink); font-weight: 400; }
+  .card { background: var(--paper); color: var(--ink); border-radius: 10px; padding: 1.2rem; }
+  .card :global(h2) { font-size: 1.6rem; margin: .1rem 0 .5rem; }
+  .card :global(p) { margin: .6rem 0 1rem; }
+  .card :global(.btn) { background: var(--ink); color: var(--ground); }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .1rem; } legend { font-weight: 600; margin-bottom: .3rem; padding: 0; }
+  fieldset label { display: flex; align-items: center; gap: .6rem; min-height: 2.2rem; cursor: pointer; } fieldset span { opacity: .75; }
+  fieldset input { width: 1.1rem; height: 1.1rem; accent-color: var(--thread); margin: 0; } fieldset i { width: .8rem; height: .8rem; border-radius: 50%; }
+  .map { position: relative; --seam: var(--cloth); }
+  .map :global(.quilt) { height: min(48rem, calc(100vh - 8rem)); min-height: 30rem; cursor: grab; touch-action: pan-y; }
+  .map :global(.dot) { stroke: #06231b; stroke-width: 1.6; }
+  .map :global(.pin:hover .dot), .map :global(.pin.on .dot) { stroke: #fff; stroke-width: 3; r: 8px; }
+  .zoom { position: absolute; right: 0; top: 0; display: grid; gap: 4px; }
+  .zoom button { width: 2.8rem; height: 2.8rem; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .sw { display: inline-block; width: .85rem; height: .85rem; border-radius: 3px; margin-right: .6rem; vertical-align: -.05rem; }
+  @media (max-width: 62rem) { .stage .wrap { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .map { order: -1; } .map :global(.quilt) { height: 68vh; } .side h1 { order: -1; } }
+</style>
+<script>
+  type Item = { n: string; k: string; at: number[]; r: string[][]; x: string; u: string };
+  const data: { d: Record<string, Item>; p: Record<string, Item[]> } = JSON.parse(document.getElementById('mapdata')!.textContent!);
+  const svg = document.querySelector<SVGSVGElement>('#map .quilt')!, view = svg.querySelector<SVGGElement>('.view')!, card = document.getElementById('card')!, hint = document.getElementById('hint')!, jump = document.getElementById('jump') as HTMLSelectElement;
+  const open = (document.getElementById('open') as HTMLTemplateElement).innerHTML.trim(), W = 556, H = 780;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  let z = 1, x = 0, y = 0;
+  const draw = () => {
+    if (z <= 1.01) { z = 1; x = y = 0; }
+    x = Math.min(W * 0.5, Math.max(W * (0.5 - z), x)); y = Math.min(H * 0.5, Math.max(H * (0.5 - z), y));
+    view.setAttribute('transform', `translate(${x} ${y}) scale(${z})`);
+    svg.querySelectorAll('.pin .k').forEach((k) => k.setAttribute('transform', `scale(${(1 / Math.sqrt(z)).toFixed(3)})`));
+    svg.style.touchAction = z > 1 ? 'none' : 'pan-y';
+  };
+  const pt = (cx: number, cy: number) => { const p = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM()!.inverse()); return [p.x, p.y]; };
+  const zoomAt = (f: number, px = W / 2, py = H / 2) => { const n = Math.min(9, Math.max(1, z * f)), q = n / z; x = px - (px - x) * q; y = py - (py - y) * q; z = n; draw(); };
+  const clear = () => svg.querySelectorAll('.on').forEach((e) => e.classList.remove('on'));
+  const select = (key: string, fly: boolean) => {
+    const [a, b] = key.split(':'), it = a === 'd' ? data.d[b] : data.p[a][+b];
+    if (!it) return;
+    if (a !== 'd') { const box = document.querySelector<HTMLInputElement>(`fieldset input[value="${a}"]`)!; if (!box.checked) { box.checked = true; layer(box); } }
+    clear(); svg.querySelector(a === 'd' ? `[data-d="${b}"]` : `[data-pin="${key}"]`)?.classList.add('on');
+    card.innerHTML = `<span class="dim">${esc(it.k)}</span><h2>${esc(it.n)}</h2><dl class="facts">${it.r.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${it.x ? `<p>${esc(it.x)}</p>` : ''}<a class="btn" href="${esc(it.u)}">${open}</a>`;
+    card.hidden = false; hint.hidden = true; jump.value = key;
+    if (fly) { z = 3; x = W / 2 - it.at[0] * z; y = H / 2 - it.at[1] * z; draw(); }
+    else if (innerWidth < 992) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const layer = (b: HTMLInputElement) => (svg.querySelector<SVGGElement>(`[data-layer="${b.value}"]`)!.style.display = b.checked ? '' : 'none');
+  document.querySelectorAll<HTMLInputElement>('fieldset input').forEach((b) => { layer(b); b.addEventListener('change', () => layer(b)); });
+  jump.addEventListener('change', () => jump.value && select(jump.value, true));
+  document.querySelectorAll<HTMLElement>('[data-z]').forEach((b) => b.addEventListener('click', () => { const f = +b.dataset.z!; if (f) zoomAt(f); else { z = 1; draw(); clear(); card.hidden = true; hint.hidden = false; jump.value = ''; } }));
+  svg.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey && z === 1) return; e.preventDefault(); const [a, b] = pt(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), a, b); }, { passive: false });
+  // One finger or the mouse pans once zoomed in; two fingers pinch.
+  const ptr = new Map<number, number[]>(); let moved = false;
+  svg.addEventListener('pointerdown', (e) => { if (!ptr.size) moved = false; ptr.set(e.pointerId, pt(e.clientX, e.clientY)); });
+  addEventListener('pointermove', (e) => {
+    const was = ptr.get(e.pointerId); if (!was) return;
+    const now = pt(e.clientX, e.clientY);
+    if (ptr.size === 2) { const o = [...ptr].find(([k]) => k !== e.pointerId)![1]; const d = (p: number[]) => Math.hypot(p[0] - o[0], p[1] - o[1]); moved = true; zoomAt(d(now) / d(was), (now[0] + o[0]) / 2, (now[1] + o[1]) / 2); ptr.set(e.pointerId, now); }
+    else if (moved || Math.hypot(now[0] - was[0], now[1] - was[1]) > 5) { moved = true; if (z > 1) { x += now[0] - was[0]; y += now[1] - was[1]; draw(); } ptr.set(e.pointerId, now); }
+  });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => ptr.delete((e as PointerEvent).pointerId));
+  svg.addEventListener('dragstart', (e) => e.preventDefault());
+  svg.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<SVGAElement>('a'); if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); if (moved) { moved = false; return; }
+    select(a.dataset.pin ?? 'd:' + a.dataset.d, false);
+  });
+</script>

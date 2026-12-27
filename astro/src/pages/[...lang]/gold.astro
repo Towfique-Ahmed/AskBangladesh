@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { units } from '../../lib/rates';
+import { gold, today } from '../../lib/snapshot';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tf, tx, l } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('Gold Price') }];
+const F = [['bhori', 'Per bhori', 0], ['ana', 'Per ana', 0], ['gram', 'Per gram', 0], ['ounce', 'Per troy oz', 0]] as const;
+const per = Object.fromEntries((['gold', 'silver'] as const).map((m) => [m, Object.fromEntries(gold[m].map((r) => [r.karat, r.gram]))]));
+const unitNotes = [['⚖️ Bhori (ভরি)', 'The standard unit of the Bangladeshi jewellery trade, identical to the old tola: <strong>11.6638 grams</strong>. Every shop board quotes prices per bhori.'], ['🔸 Ana (আনা)', 'One-sixteenth of a bhori, about <strong>0.729 g</strong>. Small ornaments and light chains are usually priced in ana.'], ['🔹 Roti (রতি)', 'One-sixth of an ana, about <strong>0.121 g</strong>. The finest unit still in everyday use for stones and very light pieces.']];
+---
+<Base lang={lang} path="gold" cloth="marigold" seo={{ ...pageSeo(i, 'gold'), crumbs, ld: [ld.app(i, 'Bangladesh Gold Price Calculator', "Today's gold and silver prices in Bangladesh per bhori, gram and ana for 22K, 21K, 18K and traditional gold, with a weight converter.", 'gold')] }}>
+  <Head lang={lang} title={t('Gold price in Bangladesh')} crumbs={crumbs} motif="coin">
+    <p class="out" style="margin:1rem 0 0" data-metal="gold:22K:bhori:0">৳ {i.n(gold.gold[0].bhori)}</p>
+    <p style="font-weight:600">{l('22K hallmark gold, per bhori.', '২২ ক্যারেট হলমার্ক সোনা, প্রতি ভরি।')} <span data-live="gold">{l('As of ', 'হালনাগাদ ')}{i.longDate(today)}</span></p>
+    <p class="lead" set:html={t('Prices follow the BAJUS category structure - 22, 21 and 18 karat hallmark gold plus traditional (sanatan) gold - quoted per <strong>bhori</strong> (11.664 g), the unit every jeweller in the country works in.')} />
+  </Head>
+  {(['gold', 'silver'] as const).map((m) => <Section title={m === 'gold' ? t('Today’s gold board') : t('Silver board')}><div class="table"><table><thead><tr><th>{l('Category', 'ধরন')}</th>{F.map(([, n]) => <th class="r">{t(n)}</th>)}</tr></thead>
+    <tbody>{gold[m].map((r) => <tr><td><b>{t(r.label)}</b><br /><span class="dim small">{tf('%s%% pure', i.n(r.purity, 1))}</span></td>{F.map(([k, , d]) => <td class={'r' + (k === 'bhori' ? ' main' : '')} data-metal={`${m}:${r.karat}:${k}:${m === 'silver' && k !== 'bhori' ? 2 : d}`}>৳ {i.n(r[k], m === 'silver' && k !== 'bhori' ? 2 : d)}</td>)}</tr>)}</tbody></table></div></Section>)}
+  <Section title={t('Weight & price converter')} sub={t('Enter any weight in any unit and read the value instantly.')}>
+    <form class="panel conv" id="au">
+      <div class="field"><label for="au-n">{t('Quantity')}</label><input class="input" type="number" id="au-n" value="1" min="0" step="any" inputmode="decimal" /></div>
+      <div class="field"><label for="au-u">{t('Unit')}</label><select class="input" id="au-u">{Object.values(units).map((u) => <option value={u.grams}>{t(u.label)}</option>)}</select></div>
+      <div class="field"><label for="au-m">{t('Metal')}</label><select class="input" id="au-m"><option value="gold">{tx('🥇 Gold')}</option><option value="silver">{tx('🥈 Silver')}</option></select></div>
+      <div class="field"><label for="au-k">{l('Category', 'ধরন')}</label><select class="input" id="au-k">{gold.gold.map((r) => <option value={r.karat}>{t(r.label)}</option>)}</select></div>
+      <div class="res"><output class="out" for="au-n au-u au-m au-k">৳ {i.n(gold.gold[0].bhori)}</output><p class="dim" data-weight></p></div>
+    </form>
+    <p class="note" style="margin-top:1.5rem">{l('The price you pay at a shop is the gold value plus a making charge (mojuri) and 5% VAT. Ask for the hallmark certificate and the itemised bill. Figures here are converted from the international spot price.', 'দোকানে আপনি সোনার দামের সঙ্গে মজুরি ও ৫% ভ্যাট দেন। হলমার্ক সনদ ও বিস্তারিত রসিদ চেয়ে নিন। এখানকার দর আন্তর্জাতিক স্পট মূল্য থেকে হিসাব করা।')}</p>
+  </Section>
+  <Section title={t('Understanding the units')} sub={t('Bengali jewellery weights, and how they relate to grams.')}><div class="cols">{unitNotes.map(([h, p]) => <div><h3>{tx(h)}</h3><p style="margin-top:.4rem" set:html={t(p)} /></div>)}</div></Section>
+  <Section title={t('How gold pricing works in Bangladesh')}><div class="cols" style="--min:24rem">
+    <div><h3>{tx('⚖️ How BAJUS sets the board')}</h3><p style="margin-top:.5rem">{t('The Bangladesh Jewellers’ Association (BAJUS) revises and publishes gold prices for the whole country whenever the international spot price moves enough to matter, rather than on a fixed daily schedule. The published figure is a base price per bhori for each purity tier - 22K, 21K, 18K and traditional (sanatan) gold - that every jeweller in the country is expected to follow, so a shop in Sylhet and a shop in Khulna quote the same base price on the same day.')}</p></div>
+    <div><h3>{tx('🧾 Karat, purity and what changes the price')}</h3><p style="margin-top:.5rem">{t('Karat measures how much of a piece is pure gold out of 24 parts: 22K is about 91.6% pure, 21K about 87.5%, and 18K about 75%, with the remainder made up of alloy metals that add strength for everyday wear. Traditional (sanatan) gold has no fixed purity standard and is priced by local convention rather than a BAJUS-certified karat. Because the underlying international gold price moves throughout the day, the Taka price per bhori shown here reflects that spot price converted at the current exchange rate, and can differ slightly from the latest physical BAJUS notice until the board catches up.')}</p></div>
+  </div></Section>
+  <script is:inline type="application/json" id="grams" set:html={JSON.stringify(per)} />
+</Base>
+<style>
+  .main { font-weight: 720; font-size: 1.25rem; } .conv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: end; } .res { grid-column: 1 / -1; }
+  @media (max-width: 48rem) { .conv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<script>
+  import { load } from '../../scripts/live';
+  const $ = (s: string) => document.querySelector<any>(s), n = $('#au-n'), u = $('#au-u'), m = $('#au-m'), k = $('#au-k'), out = $('#au output'), w = $('[data-weight]'), bn = document.documentElement.lang === 'bn';
+  let per = JSON.parse($('#grams').textContent);
+  const num = (v: number, d: number) => { const s = v.toLocaleString('en-US', { maximumFractionDigits: d }); return bn ? s.replace(/\d/g, (x) => '০১২৩৪৫৬৭৮৯'[+x]) : s; };
+  const run = () => { const g = parseFloat(n.value) * +u.value; out.textContent = isFinite(g) ? '৳ ' + num(g * per[m.value][k.value], 0) : '–'; w.textContent = isFinite(g) ? (bn ? `${num(g, 3)} গ্রাম, ${num(g / 11.6638038, 3)} ভরি` : `${num(g, 3)} grams, ${num(g / 11.6638038, 3)} bhori`) : ''; };
+  [n, u, m, k].forEach((e) => e.addEventListener('input', run));
+  run(); load().then((d) => { if (d?.gold.live) { for (const x of ['gold', 'silver'] as const) for (const r of d.gold[x]) per[x][r.karat] = r.gram; run(); } });
+</script>

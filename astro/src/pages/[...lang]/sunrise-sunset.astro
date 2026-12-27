@@ -1,0 +1,12 @@
+---
+import SunPage from '../../components/SunPage.astro';
+import { langPaths } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+---
+<SunPage lang={Astro.props.lang} />
+<script>
+  // Old links used ?district=sylhet; send them to that district's own page.
+  const q = new URLSearchParams(location.search).get('district')?.toLowerCase().replace(/['’]/g, '').replace(/[^a-z]+/g, '-');
+  const to = q && [...document.querySelectorAll<HTMLOptionElement>('[data-goto] option')].find((o) => o.value.endsWith('/' + q));
+  if (to) location.replace(to.value);
+</script>

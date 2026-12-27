@@ -1,0 +1,16 @@
+---
+import Motif from './Motif.astro';
+import { districtBy, paths, PLACE_STYLE } from '../lib/data';
+import { i18n, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; place: any; filter?: boolean; h?: 'h2' | 'h3' }
+const { lang, place, filter, h: H = 'h3' } = Astro.props;
+const i = i18n(lang);
+const [motif, cloth] = PLACE_STYLE[place.type] ?? ['lotus', 'green'];
+const d = districtBy.get(place.district);
+const hay = [place.name, place.type, place.district, place.desc, place.best, place.name_bn, place.desc_bn, i.t(place.type)].join(' ').toLowerCase();
+---
+<a class={`patch c-${cloth}`} href={i.url(paths.travel(place))} {...(filter && { 'data-item': hay, 'data-group': place.type })}>
+  <div class="sew"><Motif name={motif} wide rings={6} /></div>
+  <div class="body"><H>{i.name(place)}</H><p>{i.f(place, 'desc')}</p>
+    <div class="meta"><span>{d ? i.name(d) : place.district}</span><span class="dim">{i.season(place.best)}</span></div></div>
+</a>

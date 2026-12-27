@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Filter from '../../components/Filter.astro';
+import Facts from '../../components/Facts.astro';
+import Faq from '../../components/Faq.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { jobs } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tf } = i, gov = jobs.filter((j) => j.category === 'government').length, crumbs = [{ name: t('Home'), path: '' }, { name: t('Jobs') }];
+const qa: [string, string][] = [
+  ['Does AskBangladesh host live job applications?', "No. This page lists the kinds of government and private-sector roles regularly recruited for in Bangladesh, with each entry linking to the employer's own official website. Apply and check deadlines there."],
+  ['How do I apply for a government (BCS or non-cadre) job in Bangladesh?', "Most government recruitment is announced through the hiring organisation's own circular, or through the Bangladesh Public Service Commission (BPSC) for BCS cadre posts. Follow the link on each listing to the organisation's official website for the current circular."],
+  ['How many jobs are listed here?', `This page currently lists ${jobs.length} roles: ${gov} government and ${jobs.length - gov} private-sector positions across ministries, state-owned banks, telecoms, RMG, pharma, IT and NGOs.`],
+];
+---
+<Base lang={lang} path="jobs" english seo={{ ...pageSeo(i, 'jobs'), crumbs, ld: [ld.list('Government and Private Jobs in Bangladesh', jobs.map((j) => ({ '@type': 'Organization', name: j.org, description: `${j.title} - ${j.sector}`, url: j.apply_url }))), ld.faq(qa)] }}>
+  <Head lang={lang} title={t('Government & Private Jobs in Bangladesh')} crumbs={crumbs} motif="person" lead={tf("%s roles across ministries, state-owned banks, the armed and civil services, telecoms, banks, RMG, pharma, IT and NGOs - %s government and %s private-sector positions. Every listing links straight to the employer's own official website; there is no separate detail page on this site for each job.", i.n(jobs.length), i.n(gov), i.n(jobs.length - gov))} />
+  <div class="wrap" style="padding-top:2rem">
+    <p class="note"><b>{t('These are illustrative, recurring role types, not live dated circulars.')}</b> {t("Vacancy counts, pay and qualifications are indicative - always confirm the current opening, deadline and eligibility on the employer's own website (linked on each card) or its latest official notice before applying.")}</p>
+    <Filter lang={lang} label={t('Search jobs')} placeholder={t('Try “bank”, “engineer”, “teacher” or “IT”…')} chips={[['all', t('Everything')], ['government', t('Govt.')], ['private', t('Private')]]} total={jobs.length} unit={t('jobs.')} />
+    <div class="rows">{jobs.map((j) => <details class="job" data-group={j.category} data-item={[j.title, j.org, j.sector, j.location, j.qualification].join(' ').toLowerCase()}><summary><h3>{j.title}</h3><span>{j.org}</span><span class="dim">{j.location}</span></summary>
+      <div class="more"><Facts rows={[[t('Sector'), j.sector], [t('Qualification'), j.qualification], [t('Pay'), j.salary], [t('vacancies'), i.n(j.vacancies)], [t('Apply via'), j.apply_via]]} /><a class="btn" href={j.apply_url} target="_blank" rel="noopener noreferrer">{new URL(j.apply_url).host.replace(/^www\./, '')}</a></div></details>)}</div>
+    <p class="note" data-none hidden>{t('Nothing matches that search. Try “government”, “private”, “bank” or “engineer”.')}</p>
+  </div>
+  <Faq title={t('Frequently asked questions about jobs in Bangladesh')} qa={qa} />
+</Base>
+<style>.job summary { cursor: pointer; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 10rem; gap: .2rem 1.5rem; list-style: none; } .job summary::-webkit-details-marker { display: none; } .job summary:hover h3 { text-decoration: underline; text-underline-offset: .2em; } .more { max-width: 44rem; padding: 1rem 0; } .more .btn { margin-top: 1rem; } @media (max-width: 48rem) { .job summary { grid-template-columns: 1fr; } }</style>

@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { l } = i, tries = l('Sylhet|Cox’s Bazar|gold|sunset|Padma Bridge|Sundarbans|passport|999|hilsa|metro', 'সিলেট|কক্সবাজার|সোনা|সূর্যাস্ত|পদ্মা সেতু|সুন্দরবন|পাসপোর্ট|৯৯৯|মেট্রো').split('|');
+---
+<Base lang={lang} path="search" cloth="green" seo={{ ...pageSeo(i, 'search'), noindex: true }}>
+  <Head lang={lang} title={l('Search everything', 'সবকিছু খুঁজুন')} motif="fish"><div style="margin-top:1.6rem;max-width:38rem"><SearchBox lang={lang} id="q" /></div><p style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem">{tries.map((x) => <a href={i.url('search') + '?q=' + encodeURIComponent(x)}>{x}</a>)}</p></Head>
+  <div class="wrap" style="padding-top:2.5rem;min-height:18rem"><p id="count" aria-live="polite" class="dim" data-one={l('result', 'টি ফলাফল')} data-many={l('results', 'টি ফলাফল')} data-zero={l('Nothing matched. Try a shorter word or a district name.', 'কিছু মেলেনি। ছোট শব্দ বা জেলার নাম দিয়ে দেখুন।')}></p><div id="results"></div><noscript>{l('Search needs JavaScript. The menu below lists every section.', 'খোঁজার জন্য জাভাস্ক্রিপ্ট দরকার। নিচের মেনুতে সব বিভাগ আছে।')}</noscript></div>
+</Base>
+<style is:global>#results section { margin-top: 2rem; } #results h2 { font-size: 1.5rem; } #results .row p { margin: 0; }</style>
+<script>
+  import { esc, find, type Row } from '../../scripts/search';
+  const q = new URLSearchParams(location.search).get('q')?.trim(), out = document.getElementById('results')!, count = document.getElementById('count')!, bn = document.documentElement.lang === 'bn';
+  if (q) {
+    (document.getElementById('q') as HTMLInputElement).value = q;
+    find(q, 60).then((rows) => {
+      const n = bn ? String(rows.length).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : rows.length;
+      count.textContent = rows.length ? `${n}${bn ? '' : ' '}${rows.length === 1 ? count.dataset.one : count.dataset.many}` : count.dataset.zero!;
+      const by = new Map<string, Row[]>(); rows.forEach((r) => by.set(r[3], [...(by.get(r[3]) ?? []), r]));
+      out.innerHTML = [...by].map(([c, rs]) => `<section><h2>${esc(c)}</h2><div class="rows">${rs.map((r) => `<a class="row" href="${esc(r[4])}"><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p></a>`).join('')}</div></section>`).join('');
+    });
+  }
+</script>

@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Head from '../../../components/Head.astro';
+import Section from '../../../components/Section.astro';
+import { i18n, itemPaths, type Lang } from '../../../lib/i18n';
+import { news, paths } from '../../../lib/data';
+import { abs, APP, ld } from '../../../lib/seo';
+export const getStaticPaths = () => itemPaths(news, (n) => paths.news(n).split('/')[1]);
+const { lang, item: n } = Astro.props as { lang: Lang; item: any };
+const i = i18n(lang), { t, tf } = i, title = i.f(n, 'title'), sum = i.f(n, 'summary'), path = paths.news(n), org = { '@type': 'Organization', name: APP };
+const rel = [...news.filter((x) => x.category === n.category), ...news.filter((x) => x.category !== n.category)].filter((x) => x !== n).slice(0, 5);
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('News'), path: 'news' }, { name: title }];
+const motif = ({ Tourism: 'boat', Environment: 'leaf', Education: 'book', Economy: 'coin', Tech: 'clock', Health: 'lotus', Culture: 'arch', Society: 'person' } as any)[n.category] ?? 'news';
+---
+<Base lang={lang} path={path} seo={{ title, description: sum, type: 'article', crumbs, ld: [ld.thing({ '@type': 'NewsArticle', headline: title, description: sum, datePublished: n.date, articleSection: n.category, mainEntityOfPage: abs(i, path), author: org, publisher: org })] }}>
+  <Head lang={lang} title={title} crumbs={[...crumbs.slice(0, 2), { name: t(n.category) }]} motif={motif} lead={sum}><p style="margin-top:.8rem"><time datetime={n.date}>{i.date(n.date)}</time></p></Head>
+  <Section><div class="split">
+    <article class="prose">{i.f(n, 'body').map((p: string) => <p>{p}</p>)}<p class="dim small">{tf('By the AskBangladesh news desk. Based on %s. Figures and plans may change after publication.', i.source(n.source))}</p></article>
+    <aside><h2 style="font-size:1.4rem">{t('More news')}</h2><div class="rows">{rel.map((x) => <a class="row" href={i.url(paths.news(x))}><h3>{i.f(x, 'title')}</h3><p class="small">{t(x.category)}, {i.date(x.date)}</p></a>)}</div></aside>
+  </div></Section>
+</Base>
+<style>h1 { font-size: 3rem; } .prose { font-size: 1.16rem; line-height: 1.7; } :global(.head h1) { font-size: clamp(2.1rem, 4.2vw, 3.6rem) !important; }</style>

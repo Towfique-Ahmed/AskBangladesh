@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), title = i.l("Terms & Conditions", "শর্তাবলি"), crumbs = [{ name: i.t('Home'), path: '' }, { name: title }];
+---
+<Base lang={lang} path="terms" cloth="green" english seo={{ ...pageSeo(i, 'terms'), crumbs }}>
+  <Head lang={lang} title={title} crumbs={crumbs} motif="book" lead={i.l('Last updated: 25 August 2026.', 'সর্বশেষ হালনাগাদ: ২৫ আগস্ট ২০২৬।')} />
+  <div class="wrap" style="padding-top:3rem"><div class="prose" lang="en">
+<h2>Acceptance of terms</h2>
+  <p>By accessing and using AskBangladesh (<a href="https://ask-bangladesh.com">https://ask-bangladesh.com</a>), you agree to these terms and conditions. If you do not agree, please do not use the website.</p>
+  <h2>Nature of content</h2>
+  <p>AskBangladesh is a free, informational reference site about Bangladesh. The content is provided for general information purposes only and should not be relied upon as professional, legal, financial or medical advice.</p>
+  <ul>
+  <li><strong>Exchange rates</strong> are mid-market reference rates and may differ from what banks and remittance operators offer.</li>
+  <li><strong>Gold and silver prices</strong> are derived from international spot prices and are indicative - confirm with BAJUS or your jeweller before transacting.</li>
+  <li><strong>Sunrise and sunset times</strong> are computed from geographic coordinates and may vary by a minute or two from official almanacs.</li>
+  <li><strong>Government service links</strong> point to official .gov.bd domains. We are not affiliated with the Government of Bangladesh.</li>
+  </ul>
+  <h2>Intellectual property</h2>
+  <p>All original content, design, code and branding on this site are the property of AskBangladesh and <a href="https://towfique.com" target="_blank" rel="noopener noreferrer">towfique.com</a>. You may not reproduce, distribute or create derivative works without prior written permission.</p>
+  <p>Factual data about Bangladesh (district statistics, geographic coordinates, government structures) is in the public domain and is not claimed.</p>
+  <h2>Limitation of liability</h2>
+  <p>AskBangladesh is provided "as is" without warranties of any kind, express or implied. We do not guarantee the accuracy, completeness or timeliness of any information on this site. In no event shall AskBangladesh or its operators be liable for any damages arising from the use of this website.</p>
+  <h2>External links</h2>
+  <p>This site links to government portals, external services and other websites. We are not responsible for the content, availability or privacy practices of those sites.</p>
+  <h2>Modifications</h2>
+  <p>We reserve the right to modify these terms at any time. Continued use of the site after changes constitutes acceptance of the updated terms.</p>
+  <h2>Contact</h2>
+  <p>Questions about these terms? <a href="/contact">Contact us</a>.</p>
+  </div></div>
+</Base>

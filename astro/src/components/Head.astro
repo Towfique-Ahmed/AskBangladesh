@@ -1,0 +1,23 @@
+---
+import Motif from './Motif.astro';
+import type { Crumb } from '../lib/seo';
+import { i18n, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; title: string; alt?: string; altLang?: string; lead?: string; motif?: string; crumbs?: Crumb[]; keep?: boolean }
+const { lang, title, alt, altLang, lead, motif, crumbs = [], keep } = Astro.props;
+const i = i18n(lang);
+---
+<div class:list={['cloth head', { keep }]}>
+  <div class="wrap">
+    <div>
+      {crumbs.length > 1 && <nav aria-label={i.l('Breadcrumb', 'পথ')}><ol class="crumbs" style="list-style:none;padding:0;margin-top:0">
+        {crumbs.map((c, k) => <li>{c.path !== undefined && k < crumbs.length - 1 ? <a href={i.url(c.path)}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}
+      </ol></nav>}
+      <h1>{title}</h1>
+      {alt && <p class="alt" lang={altLang}>{alt}</p>}
+      {lead && <p class="lead" set:html={lead} />}
+      <slot />
+    </div>
+    <div class="art">{motif ? <Motif name={motif} class="ripple" rings={9} /> : <slot name="art" />}</div>
+  </div>
+</div>
+<div class="edge" aria-hidden="true"></div>

@@ -1,0 +1,37 @@
+# AskBangladesh static build - Apache / LiteSpeed. Nginx ignores this file: use deploy/nginx.conf.
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+<IfModule mod_dir.c>
+    # /bn, /travel and /news are pages that also have a folder. Do not redirect them to "/travel/".
+    DirectorySlash Off
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^askbangladesh\.towfique\.com$ [NC]
+    RewriteRule ^(.*)$ https://ask-bangladesh.com/$1 [R=301,L]
+
+    RewriteRule ^(bn/)?divisions/?$ /$1districts [R=301,L]
+    RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+    RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+    RewriteRule ^(.+)$ /$1.html [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml application/xml
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Cache-Control "public, max-age=300"
+    <FilesMatch "\.[A-Za-z0-9_-]{8}\.(css|js|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

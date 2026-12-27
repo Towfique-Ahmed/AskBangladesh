@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /search-index/
+
+Sitemap: https://ask-bangladesh.com/sitemap.xml

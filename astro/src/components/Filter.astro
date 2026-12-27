@@ -1,0 +1,12 @@
+---
+import { i18n, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; label: string; placeholder: string; chips?: [string, string][]; total: number; unit: string }
+const { lang, label, placeholder, chips = [], total, unit } = Astro.props;
+const i = i18n(lang);
+---
+<div class="filter" data-filter role="search">
+  <label class="sr" for="filter">{label}</label>
+  <input class="input" type="search" id="filter" placeholder={placeholder} autocomplete="off" />
+  {chips.length > 0 && <div class="chips">{chips.map(([v, n], k) => <button type="button" class="chip" data-chip={v} aria-pressed={k === 0 ? 'true' : 'false'}>{n}</button>)}</div>}
+  <p class="dim small" aria-live="polite">{i.t('Showing')} <b data-count>{i.n(total)}</b> {i.t('of')} {i.n(total)} {unit}</p>
+</div>

@@ -1,0 +1,20 @@
+---
+// The sun's real altitude over 24 hours. The browser moves the disc and refreshes the times.
+import { ARC, arcPath, arcPoint, solar, sunTimes } from '../lib/sun';
+import { today } from '../lib/snapshot';
+import { i18n, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; lat: number; lon: number; place: string }
+const { lang, lat, lon, place } = Astro.props;
+const i = i18n(lang);
+const s = solar(lat, lon, today), t = sunTimes(lat, lon, today);
+const h = today.getUTCHours() + today.getUTCMinutes() / 60;
+const [x, y] = arcPoint(s.altitude(h), h);
+---
+<div class="sun" data-sun={`${lat},${lon}`}>
+  <svg viewBox={`0 0 ${ARC.w} ${ARC.h}`} role="img" aria-label={i.l(`Path of the sun over ${place} today`, `আজ ${place}-এর আকাশে সূর্যের পথ`)}>
+    <circle class="disc" data-disc cx={x.toFixed(1)} cy={y.toFixed(1)} r="17" />
+    <path class="day" data-arc d={arcPath(s)} />
+    <rect class="night" y={ARC.horizon} width={ARC.w} height={ARC.h - ARC.horizon} opacity=".93" />
+  </svg>
+  <div class="times">{(['Sunrise', 'Solar noon', 'Sunset'] as const).map((k) => <div><span class="dim">{i.t(k)}</span><b data-k={k}>{i.d(t[k])}</b></div>)}</div>
+</div>

@@ -1,0 +1,29 @@
+---
+// The country as 64 linked patches.
+import geo from '../data/geo.json';
+import { districts, DIVISION_COLOR, paths } from '../lib/data';
+import { i18n, slug, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; echo?: string[]; id?: string; tint?: boolean; focusable?: boolean; pad?: boolean; label: string }
+const { lang, echo, id, tint = true, focusable = false, pad = true, label } = Astro.props;
+const i = i18n(lang);
+const D = geo.districts as Record<string, string>;
+---
+<svg class="quilt" id={id} viewBox={pad ? `-60 -50 ${geo.w + 120} ${geo.h + 100}` : `0 0 ${geo.w} ${geo.h}`} role="group" aria-label={label}>
+  <g class="view">
+    {echo && <g class="ripples" fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 7" aria-hidden="true">{geo.echo.map((e, k) => <path d={e} stroke={echo[k % echo.length]} style={`--k:${k};--o:${(1 - k * 0.085).toFixed(2)}`} />)}</g>}
+    {districts.map((d) => <a href={i.url(paths.district(d))} data-d={slug(d.name)} data-name={i.name(d)} data-div={d.division} tabindex={focusable ? undefined : -1} aria-label={i.tf('%s District', i.name(d))}><path d={D[slug(d.name)]} fill={tint ? DIVISION_COLOR[d.division] : undefined} /></a>)}
+    <slot />
+  </g>
+</svg>
+<style is:global>
+  .quilt { width: 100%; height: auto; overflow: visible; }
+  .quilt a path { stroke: var(--seam, var(--ground)); stroke-width: 1.6; stroke-linejoin: round; transition: filter .15s; }
+  .quilt a:hover path, .quilt a.on path { filter: brightness(1.25) saturate(1.1); stroke: var(--hot, #fff); stroke-width: 3; }
+  .quilt a.on, .quilt a:hover { outline: 0; }
+  .quilt a.off path { opacity: .16; }
+  .quilt .ripples path { opacity: var(--o); }
+  @media (prefers-reduced-motion: no-preference) {
+    .quilt .ripples path { animation: sew 1s calc(var(--k) * 90ms) backwards ease-out; }
+    @keyframes sew { from { opacity: 0; stroke-dashoffset: 60; } }
+  }
+</style>

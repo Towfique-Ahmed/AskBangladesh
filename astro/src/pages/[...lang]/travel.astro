@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Filter from '../../components/Filter.astro';
+import Section from '../../components/Section.astro';
+import PlacePatch from '../../components/PlacePatch.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { paths, travel } from '../../lib/data';
+import { abs, addr, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tx } = i;
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Travel') }];
+const types = [...new Set(travel.map((p) => p.type))].sort();
+const notes = [
+  ['🛂 Getting in', 'Most nationalities need a visa. Visa on arrival is available at Dhaka and Chattogram airports for citizens of a set list of countries - check with a Bangladesh mission before you fly.'],
+  ['💵 Money', 'The Taka (৳) is the only currency accepted. Cards work in city hotels and malls; carry cash outside the big cities. Mobile wallets like bKash and Nagad are everywhere.'],
+  ['📅 Best time', 'November to February is cool, dry and the easiest for travel. The monsoon from June to September is when the haors, waterfalls and hills are at their most spectacular.'],
+  ['🗣️ Language', 'Bangla is spoken everywhere. English is widely understood in cities and by younger people. “Dhonnobad” (thank you) and “kemon achen?” (how are you?) go a long way.'],
+  ['🏔️ Hill Tracts permits', 'Parts of Bandarban, Rangamati and Khagrachhari need permission and a local guide. Check current rules with the district administration before planning a trek.'],
+  ['🆘 If something goes wrong', 'Dial <strong>999</strong> for any emergency, or the Tourist Police on <strong>01320222222</strong>. Government information is on <strong>333</strong>.'],
+];
+---
+<Base lang={lang} path="travel" seo={{ ...pageSeo(i, 'travel'), crumbs, ld: [ld.list('Best Places to Visit in Bangladesh', travel.map((p) => ({ '@type': 'TouristAttraction', name: p.name, description: p.desc, url: abs(i, paths.travel(p)), touristType: p.type, address: addr(p.district) })))] }}>
+  <Head lang={lang} title={t('Where to go')} crumbs={crumbs} motif="boat" lead={t('The longest natural sea beach on Earth, the largest mangrove forest, a valley above the clouds, tea gardens that run to the horizon and three UNESCO World Heritage Sites - all inside a country smaller than the state of Illinois.')} />
+  <div class="wrap" style="padding-top:1.2rem">
+    <Filter lang={lang} label={t('Search destinations')} placeholder={t('Try “beach”, “tea”, “UNESCO”, “Sylhet” or “island”…')} chips={[['all', t('Everything')], ...types.map((x) => [x, t(x)] as [string, string])]} total={travel.length} unit={t('places.')} />
+    <div class="patches" style="margin-top:.8rem">{travel.map((p) => <PlacePatch lang={lang} place={p} filter h="h2" />)}</div>
+    <p class="note" data-none hidden>{t('Nothing matches that search. Try “beach”, “hills”, “heritage” or a district name.')}</p>
+  </div>
+  <Section title={t('Practical notes for visitors')}><div class="cols">{notes.map(([h, p]) => <div><h3>{tx(h)}</h3><p style="margin-top:.4rem" set:html={t(p)} /></div>)}</div></Section>
+</Base>
+<style is:global>.patch h2 { font-size: 1.22rem; }</style>

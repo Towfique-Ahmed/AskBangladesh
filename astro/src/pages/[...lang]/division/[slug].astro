@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Head from '../../../components/Head.astro';
+import Locator from '../../../components/Locator.astro';
+import Section from '../../../components/Section.astro';
+import Stats from '../../../components/Stats.astro';
+import PlacePatch from '../../../components/PlacePatch.astro';
+import { i18n, itemPaths, type Lang } from '../../../lib/i18n';
+import { divisions, paths, travel } from '../../../lib/data';
+import { abs, geo, ld } from '../../../lib/seo';
+export const getStaticPaths = () => itemPaths(divisions, (d) => paths.division(d.name).split('/')[1]);
+const { lang, item: v } = Astro.props as { lang: Lang; item: any };
+const i = i18n(lang), { t, tf } = i, nm = t(v.name), path = paths.division(v.name);
+const names = v.districts.map((d: any) => d.name), spots = travel.filter((p) => names.includes(p.district));
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Districts'), path: 'districts' }, { name: tf('%s Division', nm) }];
+const n = i.n(names.length), pop = i.compact(v.population), est = i.d(v.established);
+const seo = { title: tf('%s Division - Districts & Population', nm), description: tf('%s division of Bangladesh covers %s km² with about %s people across %s districts. Established in %s.', nm, i.n(v.area), pop, n, est), type: 'article', crumbs,
+  ld: [ld.thing({ '@type': 'AdministrativeArea', name: tf('%s Division', nm), url: abs(i, path), geo: geo(v.lat, v.lon), containedInPlace: { '@type': 'Country', name: 'Bangladesh' } }), ld.list(`Districts of ${v.name} Division`, v.districts.map((d: any) => ({ '@type': 'AdministrativeArea', name: d.name, url: abs(i, paths.district(d)) })))] };
+---
+<Base lang={lang} path={path} seo={seo}>
+  <Head lang={lang} title={tf('%s Division', nm)} crumbs={crumbs} lead={tf('%s is one of the eight administrative divisions of Bangladesh. It was established in %s, covers %s km², and contains %s districts with a combined population of about %s.', nm, est, i.n(v.area), n, pop)}><Locator slot="art" districts={names} /></Head>
+  <Section><Stats items={[[t('Districts'), n], [t('Area (km²)'), i.n(v.area)], [t('Population'), i.n(v.population)], [t('Established'), est]]} /></Section>
+  <Section title={tf('Districts of %s Division', nm)} sub={tf('All %s, with what each is known for.', n)}>
+    <div class="cols rowgrid" style="--min:24rem">{v.districts.map((d: any) => <a class="row" href={i.url(paths.district(d))}><h3>{i.name(d)} <small class="dim" lang={i.bn ? 'en' : 'bn'}>{i.other(d)}</small></h3><p>{i.f(d, 'famous')}</p><p class="small num">{i.n(d.area)} {t('km²')}, {i.compact(d.population)} {t('people')}</p></a>)}</div>
+  </Section>
+  {spots.length > 0 && <Section title={tf('Places to visit in %s', nm)}><div class="patches">{spots.map((p) => <PlacePatch lang={lang} place={p} />)}</div></Section>}
+  <Section title={t('The other divisions')}><div class="tags">{divisions.filter((o) => o.name !== v.name).map((o) => <a class="tag" href={i.url(paths.division(o.name))}>{t(o.name)} ({i.n(o.districts.length)})</a>)}</div></Section>
+</Base>
+<style>.rowgrid { gap: 1.4rem 3rem; } .row { color: inherit; text-decoration: none; } .row small { font-weight: 500; font-size: 1rem; margin-left: .4rem; }</style>

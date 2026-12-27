@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from './Head.astro';
+import Section from './Section.astro';
+import { i18n, type Lang } from '../lib/i18n';
+import { leaders } from '../lib/data';
+import { ld, pageSeo } from '../lib/seo';
+interface Props { lang: Lang; page: 'presidents' | 'prime-ministers' }
+const { lang, page } = Astro.props;
+const i = i18n(lang), { t, l } = i, P = page === 'presidents', L: any[] = leaders[P ? 'presidents' : 'prime_ministers'], now = L.at(-1);
+const title = P ? 'Presidents of Bangladesh' : 'Prime Ministers of Bangladesh', crumbs = [{ name: t('Home'), path: '' }, { name: t('Government'), path: 'government' }, { name: t(P ? 'Presidents' : 'Prime Ministers') }];
+---
+<Base lang={lang} path={page} english seo={{ ...pageSeo(i, page), type: 'article', crumbs, ld: [ld.list(title, L.map((x) => ({ '@type': 'Person', name: x.name, jobTitle: x.role, description: `${x.role}, ${x.term}` })))] }}>
+  <Head lang={lang} title={t(title)} crumbs={crumbs} motif="person" lead={t(P ? 'Every President of Bangladesh since the Liberation War of 1971, in order. The President is the ceremonial head of state, elected by the Jatiya Sangsad (parliament) for a five-year term.' : 'Every Prime Minister of Bangladesh since 1971, including the Chief Advisers who have headed non-partisan caretaker and interim governments between elected terms. The Prime Minister (or Chief Adviser) is the chief executive, leading the council of ministers.')} />
+  <Section title={t(P ? 'Current President' : 'Current Prime Minister')}><p class="out">{now.name}</p><p>{now.term}. {P ? l('Seat: Bangabhaban, Dhaka.', 'কার্যালয়: বঙ্গভবন, ঢাকা।') : l('Seat: Prime Minister’s Office, Tejgaon, Dhaka.', 'কার্যালয়: প্রধানমন্ত্রীর কার্যালয়, তেজগাঁও, ঢাকা।')} {now.note}</p></Section>
+  <Section title={t('Full list, 1971 – present')}><ol class="line">{[...L].reverse().map((x) => <li><span class="num dim">{x.term}</span><div><h3>{x.name} <span class="tag">{x.role}</span></h3>{x.note && <p>{x.note}</p>}</div></li>)}</ol>
+    <p class="note" style="margin-top:2rem">{P ? l('Sources count the presidents differently depending on how they treat acting and repeat terms, so this list is chronological rather than numbered. Dates from 1971 to 1991 also vary slightly between sources.', 'ভারপ্রাপ্ত ও একাধিক মেয়াদ কীভাবে ধরা হয় তার ওপর রাষ্ট্রপতির সংখ্যা উৎসভেদে আলাদা, তাই তালিকাটি নম্বর ছাড়া কালানুক্রমিক।') : l('Between 1975 and 1984 the post was intermittently vacant under presidential and martial-law rule. Chief Advisers led non-partisan caretaker and interim governments between elected terms.', '১৯৭৫ থেকে ১৯৮৪ সালের মধ্যে রাষ্ট্রপতি শাসন ও সামরিক আইনে পদটি মাঝে মাঝে শূন্য ছিল।')} <a href={i.url(P ? 'prime-ministers' : 'presidents')}>{t(P ? 'Prime Ministers of Bangladesh' : 'Presidents of Bangladesh')}</a></p></Section>
+</Base>
+<style>.line { list-style: none; margin: 0; padding: 0; } .line li { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 2.6rem; position: relative; padding-bottom: 1.5rem; } .line li::before { content: ''; position: absolute; left: 18.3rem; top: .7rem; bottom: -.7rem; width: 2px; background: repeating-linear-gradient(180deg, var(--cloth) 0 9px, transparent 9px 15px); } .line li::after { content: ''; position: absolute; left: calc(18.3rem - 6px); top: .45rem; width: 14px; height: 14px; border-radius: 50%; background: var(--cloth); } .line li:last-child::before { display: none; } .line p { margin: .2rem 0 0; color: var(--ink-2); } .line .tag { font-size: .88rem; vertical-align: .1em; } @media (max-width: 48rem) { .line li { grid-template-columns: 1fr; padding-left: 1.8rem; } .line li::before { left: 6px; } .line li::after { left: 0; } }</style>

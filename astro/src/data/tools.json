@@ -1,0 +1,224 @@
+[
+ {
+  "name": "Interactive Bangladesh Map",
+  "emoji": "🗺️",
+  "url": "/map",
+  "desc": "Explore all 64 districts, peaks, beaches, airports and ports on a live vector map.",
+  "keywords": [
+   "map",
+   "district map",
+   "location",
+   "where"
+  ]
+ },
+ {
+  "name": "Live Clock & World Time Converter",
+  "emoji": "🕰️",
+  "url": "/time",
+  "desc": "Bangladesh Standard Time with a converter for 34 world cities, plus countdowns.",
+  "keywords": [
+   "time",
+   "clock",
+   "timezone",
+   "BST",
+   "converter",
+   "timer",
+   "countdown"
+  ]
+ },
+ {
+  "name": "Currency Converter",
+  "emoji": "💱",
+  "url": "/currency",
+  "desc": "Convert the Bangladeshi Taka against 30+ world currencies with live rates.",
+  "keywords": [
+   "currency",
+   "taka",
+   "BDT",
+   "dollar",
+   "exchange rate",
+   "remittance",
+   "convert money"
+  ]
+ },
+ {
+  "name": "Gold Price in Bangladesh",
+  "emoji": "🥇",
+  "url": "/gold",
+  "desc": "BAJUS gold and silver rates per bhori, gram and ana, with a weight converter.",
+  "keywords": [
+   "gold",
+   "gold price",
+   "bhori",
+   "vori",
+   "silver",
+   "jewellery",
+   "BAJUS",
+   "ana"
+  ]
+ },
+ {
+  "name": "Sunrise & Sunset Times",
+  "emoji": "🌅",
+  "url": "/sunrise-sunset",
+  "desc": "Sunrise, sunset, day length, solar noon and golden hour for every district.",
+  "keywords": [
+   "sunrise",
+   "sunset",
+   "day length",
+   "daylight",
+   "golden hour",
+   "solar noon",
+   "dawn",
+   "dusk",
+   "twilight"
+  ]
+ },
+ {
+  "name": "Global Search",
+  "emoji": "🔍",
+  "url": "/search",
+  "desc": "One search box across every district, place, service and fact in the app.",
+  "keywords": [
+   "search",
+   "find",
+   "lookup"
+  ]
+ },
+ {
+  "name": "Government Directory",
+  "emoji": "🏛️",
+  "url": "/government",
+  "desc": "Ministries, e-services, emergency hotlines and national institutions.",
+  "keywords": [
+   "government",
+   "NID",
+   "passport",
+   "tax",
+   "e-service",
+   "hotline",
+   "999"
+  ]
+ },
+ {
+  "name": "Presidents of Bangladesh",
+  "emoji": "🎖️",
+  "url": "/presidents",
+  "desc": "Every President of Bangladesh since 1971, in order, with terms in office.",
+  "keywords": [
+   "president",
+   "head of state",
+   "Mirza Fakhrul Islam Alamgir",
+   "Shahabuddin",
+   "Abdul Hamid",
+   "Bangabhaban"
+  ]
+ },
+ {
+  "name": "Prime Ministers of Bangladesh",
+  "emoji": "🧑‍💼",
+  "url": "/prime-ministers",
+  "desc": "Every Prime Minister and caretaker Chief Adviser of Bangladesh since 1971.",
+  "keywords": [
+   "prime minister",
+   "head of government",
+   "chief adviser",
+   "Tarique Rahman",
+   "Sheikh Hasina",
+   "Yunus",
+   "Khaleda Zia"
+  ]
+ },
+ {
+  "name": "Trending News",
+  "emoji": "📰",
+  "url": "/news",
+  "desc": "Original news on Bangladesh’s economy, tech, tourism and environment.",
+  "keywords": [
+   "news",
+   "trending",
+   "headlines",
+   "tech news",
+   "tourism news",
+   "economy",
+   "latest"
+  ]
+ },
+ {
+  "name": "Travel Guide",
+  "emoji": "🧳",
+  "url": "/travel",
+  "desc": "The best places to visit across the country with seasons and districts.",
+  "keywords": [
+   "travel",
+   "tourism",
+   "places",
+   "visit",
+   "beach",
+   "hills"
+  ]
+ },
+ {
+  "name": "Transport & Roads",
+  "emoji": "🛣️",
+  "url": "/transport",
+  "desc": "Highways, fares, airports, ports and the big infrastructure projects.",
+  "keywords": [
+   "transport",
+   "road",
+   "highway",
+   "bus",
+   "train",
+   "launch",
+   "metro",
+   "fare"
+  ]
+ },
+ {
+  "name": "Geography & Mountains",
+  "emoji": "⛰️",
+  "url": "/geography",
+  "desc": "Continent, delta, rivers, peaks, climate and the extreme points of the country.",
+  "keywords": [
+   "geography",
+   "continent",
+   "asia",
+   "mountain",
+   "peak",
+   "river",
+   "climate",
+   "delta"
+  ]
+ },
+ {
+  "name": "Religions & Festivals",
+  "emoji": "🕊️",
+  "url": "/religion",
+  "desc": "Faiths of Bangladesh, their major sites and the festival calendar.",
+  "keywords": [
+   "religion",
+   "islam",
+   "hindu",
+   "buddhist",
+   "christian",
+   "festival",
+   "puja",
+   "eid"
+  ]
+ },
+ {
+  "name": "About Bangladesh",
+  "emoji": "🇧🇩",
+  "url": "/about",
+  "desc": "National profile, symbols, history timeline, food and surprising facts.",
+  "keywords": [
+   "about",
+   "facts",
+   "history",
+   "symbol",
+   "flag",
+   "anthem",
+   "food"
+  ]
+ }
+]

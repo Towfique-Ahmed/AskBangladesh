@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import Faq from '../../components/Faq.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { places } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, g = places.geography, R: any[] = [...places.rivers].sort((a, b) => b.length - a.length), max = R[0].length;
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Geography'), path: 'geography' }, { name: l('Rivers', 'নদী') }];
+const qa: [string, string][] = [
+  ['How many rivers are there in Bangladesh?', `Bangladesh has about ${g.rivers_count} rivers, which is why it is often called the land of rivers.`],
+  ['What are the three main rivers of Bangladesh?', 'The Padma, the Jamuna and the Meghna. Together they form the Ganges–Brahmaputra–Meghna delta, the largest river delta in the world.'],
+  ['Which is the longest river in Bangladesh?', `Among the rivers listed here, the ${R[0].name} has the longest course inside Bangladesh, about ${max} km.`],
+];
+// One meander, cut to each river's real length.
+const bend = 'M0 20' + Array.from({ length: 16 }, (_, k) => `q30 ${k % 2 ? 26 : -26} 60 0`).join('');
+---
+<Base lang={lang} path="rivers" english seo={{ ...pageSeo(i, 'rivers'), type: 'article', crumbs, ld: [ld.faq(qa)] }}>
+  <Head lang={lang} title={t('Rivers of Bangladesh')} crumbs={crumbs} motif="fish" lead={l(`About ${g.rivers_count} rivers thread through Bangladesh, which is built almost entirely on the largest river delta on Earth. The Padma, Jamuna and Meghna carry the combined flow of the Himalaya to the Bay of Bengal.`, `প্রায় ${i.n(g.rivers_count)}টি নদী বয়ে গেছে বাংলাদেশের ভেতর দিয়ে। পদ্মা, যমুনা ও মেঘনা হিমালয়ের জলরাশি বয়ে নিয়ে যায় বঙ্গোপসাগরে।`)} />
+  <Section title={l('Longest first', 'দীর্ঘতম আগে')} sub={l('Each line is as long as the river’s course inside Bangladesh.', 'প্রতিটি রেখা দেশের ভেতরে নদীর দৈর্ঘ্যের সমানুপাতিক।')}>
+    <div class="rows">{R.map((r) => <div class="row riv"><div class="hd"><h3>{i.name(r)} <span class="dim" lang={i.bn ? 'en' : 'bn'}>{i.other(r)}</span></h3><b class="num">{i.n(r.length)} {t('km')}</b></div>
+      <svg viewBox="0 0 960 40" aria-hidden="true"><path d={bend} style={`clip-path: inset(-9px ${(100 - (r.length / max) * 100).toFixed(1)}% -9px -9px)`} /></svg>
+      <div class="cols"><p>{r.note}</p>{r.origin && <p><b>{l('Origin', 'উৎস')}</b> {r.origin}</p>}{r.significance && <p><b>{l('Why it matters', 'গুরুত্ব')}</b> {r.significance}</p>}</div></div>)}</div>
+  </Section>
+  <Faq title={l('Questions about the rivers of Bangladesh', 'বাংলাদেশের নদী নিয়ে প্রশ্ন')} qa={qa} />
+</Base>
+<style>.riv { padding-block: 1.6rem; } .hd { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; } .hd h3 { font-size: 1.7rem; } .hd span { font-weight: 500; font-size: 1.2rem; } .hd b { font-size: 1.4rem; white-space: nowrap; } svg { width: 100%; margin: .4rem 0 .8rem; } path { fill: none; stroke: #2459a8; stroke-width: 6; stroke-linecap: round; } :global([data-theme='dark']) path { stroke: #6ea8ff; } .riv b { color: var(--ink); }</style>

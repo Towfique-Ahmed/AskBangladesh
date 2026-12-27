@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from './Head.astro';
+import Sun from './Sun.astro';
+import Section from './Section.astro';
+import Faq from './Faq.astro';
+import services from '../data/services.json';
+import { i18n, type Lang } from '../lib/i18n';
+import { districts, divisions, districtBy, paths } from '../lib/data';
+import { SUN_KEYS, sunRange, sunTimes, sunYear } from '../lib/sun';
+import { today } from '../lib/snapshot';
+import { ld, pageSeo } from '../lib/seo';
+interface Props { lang: Lang; d?: any }
+const { lang, d: own } = Astro.props;
+const i = i18n(lang), { t, tf, tx, l } = i, d = own ?? districtBy.get('Dhaka'), nm = i.name(d), y = today.getUTCFullYear();
+const now = sunTimes(d.lat, d.lon, today), next = sunTimes(d.lat, d.lon, new Date(+today + 864e5)), year = sunYear(d.lat, d.lon, y), R = sunRange(d.lat, d.lon, y);
+const crumbs = own ? [{ name: t('Home'), path: '' }, { name: t('Sunrise & Sunset'), path: 'sunrise-sunset' }, { name: nm }] : [{ name: t('Home'), path: '' }, { name: t('Sunrise & Sunset') }];
+const qa: [string, string][] = [
+  [l(`What time is sunrise in ${nm}?`, `${nm} জেলায় সূর্যোদয় কখন?`), l(`Between ${R.rise[0]} and ${R.rise[1]} depending on the season, Bangladesh Standard Time. It is earliest in June and latest in January. The top of this page shows today’s time.`, `ঋতুভেদে ${i.d(R.rise[0])} থেকে ${i.d(R.rise[1])}-এর মধ্যে, বাংলাদেশ মান সময়ে। জুনে সবচেয়ে আগে, জানুয়ারিতে সবচেয়ে পরে। আজকের সময় পাতার শুরুতে আছে।`)],
+  [l(`What time is sunset in ${nm}?`, `${nm} জেলায় সূর্যাস্ত কখন?`), l(`Between ${R.set[0]} and ${R.set[1]} over the year. The earliest sunsets come around the start of December, the latest in early July.`, `সারা বছরে ${i.d(R.set[0])} থেকে ${i.d(R.set[1])}-এর মধ্যে। সবচেয়ে আগে ডিসেম্বরের শুরুতে, সবচেয়ে পরে জুলাইয়ের শুরুতে।`)],
+  [l(`How long is the day in ${nm}?`, `${nm} জেলায় দিন কত বড়?`), l(`From ${R.len[0]} hours around 21 December to ${R.len[1]} hours around 21 June.`, `২১ ডিসেম্বরের দিকে ${i.d(R.len[0])} ঘণ্টা থেকে ২১ জুনের দিকে ${i.d(R.len[1])} ঘণ্টা পর্যন্ত।`)],
+  [l(`When is golden hour in ${nm}?`, `${nm} জেলায় সোনালি আলো কখন থাকে?`), l('Twice a day: from sunrise until the sun is 6 degrees up, and again from when it drops below 6 degrees until sunset. Each lasts roughly 25 to 35 minutes at this latitude.', 'দিনে দুবার: সূর্যোদয় থেকে সূর্য ৬ ডিগ্রি ওঠা পর্যন্ত, আর ৬ ডিগ্রির নিচে নামার পর থেকে সূর্যাস্ত পর্যন্ত। এই অক্ষাংশে প্রতিবার প্রায় ২৫ থেকে ৩৫ মিনিট।')],
+];
+const seo = own ? { title: l(`${d.name} Sunrise & Sunset Times Today`, `${nm} সূর্যোদয় ও সূর্যাস্তের সময়`), description: l(`Sunrise and sunset in ${d.name}, Bangladesh, today and for every month of the year, with day length, solar noon, first and last light and golden hour times.`, `${nm} জেলার আজকের ও সারা বছরের সূর্যোদয় ও সূর্যাস্তের সময়, দিনের দৈর্ঘ্য, মধ্যাহ্ন ও সোনালি আলোর সময়।`) } : pageSeo(i, 'sun');
+const chart = (k: 'Sunrise' | 'Sunset' | 'First light' | 'Last light') => year.map((m) => { const [h, mm] = m[k].split(':').map(Number); return ((h + mm / 60) / 24) * 100; });
+const [fl, ri, se, la] = (['First light', 'Sunrise', 'Sunset', 'Last light'] as const).map(chart);
+---
+<Base lang={lang} path={own ? paths.sun(d) : 'sunrise-sunset'} seo={{ ...seo, crumbs, ld: [ld.faq(qa)] }}>
+  <Head lang={lang} title={tf('Sunrise and sunset in %s', nm)} crumbs={crumbs} motif="sun" lead={tf("Calculated for %s (%s°N, %s°E) from the sun's position, in Bangladesh Standard Time. Bangladesh keeps a single time zone, so times shift by up to half an hour between the eastern hills and the western border.", nm, i.d(d.lat.toFixed(3)), i.d(d.lon.toFixed(3)))}>
+    <label class="field" style="max-width:22rem;margin-top:1.2rem"><b>{t('District')}</b><select class="input" data-goto>{districts.map((x) => <option value={i.url(paths.sun(x))} selected={x === d}>{i.name(x)}</option>)}</select></label>
+  </Head>
+  <Section title={t('Today')} sub={`<span data-date>${i.longDate(today)}</span>`}><div class="split">
+    <div class="bigsun"><Sun lang={lang} lat={d.lat} lon={d.lon} place={nm} /></div>
+    <dl class="facts num" data-sun={`${d.lat},${d.lon}`}>{SUN_KEYS.map((k) => <div><dt>{t(k)}{!i.bn && <Fragment> <span lang="bn">{(services.sunMeta as any)[k].bn}</span></Fragment>}</dt><dd data-k={k}>{i.d(now[k])}</dd></div>)}</dl>
+  </div></Section>
+  <Section title={t('Tomorrow')} sub={`<span data-date="1">${i.longDate(new Date(+today + 864e5))}</span>`}>
+    <dl class="stats num" data-sun={`${d.lat},${d.lon}`}>{(['Sunrise', 'Sunset', 'Day length'] as const).map((k) => <div><dt>{t(k)}</dt><dd data-k1={k}>{i.d(next[k])}</dd></div>)}</dl>
+  </Section>
+  <Section title={l(`The year in ${nm}`, `${nm} জেলায় সারা বছর`)} sub={l('Times on the 15th of each month.', 'প্রতি মাসের ১৫ তারিখের সময়।')}>
+    <div class="table"><table class="year"><thead><tr><th>{l('Month', 'মাস')}</th><th class="r">{t('Sunrise')}</th><th class="bar">{l('Midnight to midnight', 'মধ্যরাত থেকে মধ্যরাত')}</th><th class="r">{t('Sunset')}</th><th class="r">{t('Day length')}</th></tr></thead>
+      <tbody>{year.map((m, k) => <tr><td>{i.month(k)}</td><td class="r">{i.d(m.Sunrise)}</td><td class="bar"><div><i style={`left:${fl[k]}%;right:${100 - la[k]}%`}></i><b style={`left:${ri[k]}%;right:${100 - se[k]}%`}></b></div></td><td class="r">{i.d(m.Sunset)}</td><td class="r">{i.d(m['Day length'])}</td></tr>)}</tbody></table></div>
+  </Section>
+  <Section title={t('Divisional cities today')} sub={t('The sun rises in Sylhet before it reaches the western border.')}>
+    <div class="table"><table><thead><tr><th>{t('City')}</th>{['First light', 'Sunrise', 'Solar noon', 'Sunset', 'Last light', 'Day length'].map((k) => <th class="r">{t(k)}</th>)}</tr></thead>
+      <tbody>{divisions.map((v) => { const c = districtBy.get(v.name), s: any = sunTimes(c.lat, c.lon, today); return <tr data-sun={`${c.lat},${c.lon}`}><td><a href={i.url(paths.sun(c))}>{i.name(c)}</a></td>{['First light', 'Sunrise', 'Solar noon', 'Sunset', 'Last light', 'Day length'].map((k) => <td class="r" data-k={k}>{i.d(s[k])}</td>)}</tr>; })}</tbody></table></div>
+  </Section>
+  <Section title={t('Sunrise and sunset by district')} sub={t('All 64 districts, each with its own daily figures.')}><div class="tags">{districts.map((x) => <a class="tag" href={i.url(paths.sun(x))} aria-current={x === own ? 'page' : undefined}>{i.name(x)}</a>)}</div></Section>
+  <Faq title={l(`Sunrise and sunset questions for ${nm}`, `${nm} জেলার সূর্যোদয় ও সূর্যাস্ত নিয়ে প্রশ্ন`)} qa={qa} />
+  {!own && <Section title={t('Why sunrise time differs across Bangladesh')}><div class="cols" style="--min:24rem">
+    <div><h3>{tx('🧭 One time zone, a country wide enough to matter')}</h3><p style="margin-top:.5rem">{t('Bangladesh spans roughly 6 degrees of longitude from Panchagarh in the far northwest to Teknaf in the southeast, and the whole country keeps a single clock, Bangladesh Standard Time (UTC+06:00). The sun, however, does not respect a single time zone: it rises and sets earlier the further east a place sits. That gap between true solar time and the clock is why sunrise and sunset in Sylhet or Bandarban, near the eastern border, run noticeably earlier than in Rajshahi or Kushtia on the western side, even though every district shows the same clock time.')}</p></div>
+    <div><h3>{tx('🌇 Golden hour and the practical uses of this page')}</h3><p style="margin-top:.5rem">{t("Day length also changes with the season: Bangladesh's mid-latitude position means summer days run noticeably longer than winter ones, with the difference most visible around the June and December solstices. The golden hour windows shown for each district - the soft, warm light shortly after sunrise and before sunset - are commonly used for photography, and the sunrise and sunset times themselves are widely used to time Islamic prayers (Fajr and Maghrib in particular) and the daily fast during Ramadan, alongside farming and fishing schedules along the coast and the river systems.")}</p></div>
+  </div></Section>}
+  <Section><p class="note">{t("Times are computed from each district's coordinates and account for atmospheric refraction and the width of the solar disc. Local terrain - a ridge in the Chittagong Hill Tracts, for instance - can hide the sun for several minutes either side of these figures.")}</p></Section>
+</Base>
+<style>
+  .bigsun :global(.times b) { font-size: clamp(1.8rem, 4vw, 3rem); }
+  .year .bar { width: 45%; } .year .bar div { position: relative; height: 1rem; margin-top: .3rem; border-radius: 3px; background: color-mix(in srgb, var(--indigo) 88%, #000); overflow: hidden; } .bar i, .bar b { position: absolute; inset-block: 0; } .bar i { background: #e2607a; } .bar b { background: #ffc93c; }
+  @media (max-width: 48rem) { .year .bar { display: none; } }
+</style>
