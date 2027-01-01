@@ -1,0 +1,7 @@
+---
+import SunPage from '../../../components/SunPage.astro';
+import { itemPaths } from '../../../lib/i18n';
+import { districts, paths } from '../../../lib/data';
+export const getStaticPaths = () => itemPaths(districts, (d) => paths.sun(d).split('/')[1]);
+---
+<SunPage lang={Astro.props.lang} d={Astro.props.item} />

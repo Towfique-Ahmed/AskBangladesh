@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import Stats from '../../components/Stats.astro';
+import Filter from '../../components/Filter.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { leaders, nation } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tf, l } = i, p = nation.profile, crumbs = [{ name: t('Home'), path: '' }, { name: t('Government') }];
+const pr = leaders.presidents.at(-1), pm = leaders.prime_ministers.at(-1), since = (x: any) => i.source(x.term.split(' – ')[0]);
+const host = (u: string) => new URL(u).host.replace(/^www\./, '');
+---
+<Base lang={lang} path="government" seo={{ ...pageSeo(i, 'government'), type: 'article', crumbs, ld: [ld.thing({ '@type': 'GovernmentOrganization', name: 'Government of Bangladesh', url: 'https://bangladesh.gov.bd', hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Bangladesh Government e-Services', itemListElement: nation.eservices.map((s: any) => ({ '@type': 'GovernmentService', name: s.name, description: s.desc, url: s.url })) } })] }}>
+  <Head lang={lang} title={t('Government & public services')} crumbs={crumbs} motif="flag" lead={tf('%s is a %s. Below: how the state is organised, the online services citizens use most, and the numbers to call when something goes wrong.', t(p.official_name), i.bn ? t(p.government) : p.government.toLowerCase())} />
+  <Section title={t('Emergency numbers')} sub={t('Free to call from any Bangladeshi number, 24 hours a day.')}><ul class="nums">{nation.emergency.map((e: any) => <li><a href={'tel:' + e.number}><b class="out">{i.d(e.number)}</b><span>{t(e.service)}</span></a></li>)}</ul></Section>
+  <Section title={t('Online services')} sub={t('The e-government portals citizens use most.')}>
+    <Filter lang={lang} label={t('Find a service')} placeholder={l('Try “passport”, “NID”, “tax” or “land”…', '“পাসপোর্ট”, “এনআইডি”, “কর” বা “ভূমি” লিখে দেখুন…')} total={nation.eservices.length} unit={l('services.', 'সেবা।')} />
+    <div class="cols svc">{nation.eservices.map((s: any) => <a class="row" href={s.url} target="_blank" rel="noopener noreferrer" data-group="all" data-item={[s.name, s.desc, s.url, t(s.name), t(s.desc)].join(' ').toLowerCase()}><h3>{t(s.name)}</h3><p>{t(s.desc)}</p><span class="link">{host(s.url)}</span></a>)}</div>
+    <p class="note" data-none hidden>{t('No service matches that. Try “passport”, “birth”, “tax” or “police”.')}</p>
+  </Section>
+  <Section title={t('How the state is organised')}>
+    <div class="cols" style="--min:22rem;margin-bottom:2rem">{[[pr, 'Current head of state:', 'presidents', 'See every President since 1971 →'], [pm, 'Current head of government:', 'prime-ministers', 'See every Prime Minister since 1971 →']].map(([x, k, u, m]: any) => <div class="panel"><p class="dim" style="margin:0">{t(k).replace(/[:：]$/, '')}</p><h3 style="font-size:1.8rem">{x.name}</h3><p>{t('in office since')} {since(x)}</p><a href={i.url(u)}>{t(m).replace(/\s*→$/, '')}</a></div>)}</div>
+    <div class="rows">{nation.government.map((g: any) => <div class="row off"><h3>{t(g.office)}</h3><div><p style="color:var(--ink)">{t(g.role)}</p>{g.note && <p>{t(g.note)}</p>}</div><p>{t(g.seat)}<br /><a href={g.web} target="_blank" rel="noopener noreferrer">{host(g.web)}</a></p></div>)}</div>
+  </Section>
+  <Section title={t('Administrative layers')} sub={t('From the capital down to the union council.')}><Stats items={[[t('Divisions'), i.n(p.divisions)], [t('Districts'), i.n(p.districts)], [t('City corporations'), i.n(p.city_corps)], [t('Upazilas'), i.n(p.upazilas)], [t('Union councils'), i.n(p.unions)]]} />
+    <p class="note" style="margin-top:2rem" set:html={t('Every link here points to an official <code>.gov.bd</code> domain. Government portals change addresses from time to time - if a link fails, start at <strong>bangladesh.gov.bd</strong>, the national portal, or dial <strong>333</strong>.')} /></Section>
+</Base>
+<style>.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem 2rem; } .nums a { color: inherit; text-decoration: none; } .nums b { display: block; color: var(--accent); font-size: 2.5rem; } .nums a:hover span { text-decoration: underline; } .svc { gap: 1.6rem 2.5rem; margin-top: .6rem; } .svc a { color: inherit; text-decoration: none; } .link { color: var(--link); } .off { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 15rem; gap: .4rem 1.6rem; } .off p + p { margin-top: .4rem; } :global(.sec .filter) { position: static; padding-top: 0; } @media (max-width: 48rem) { .off { grid-template-columns: 1fr; } }</style>

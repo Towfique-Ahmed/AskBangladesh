@@ -1,0 +1,50 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Head from '../../../components/Head.astro';
+import Locator from '../../../components/Locator.astro';
+import Section from '../../../components/Section.astro';
+import Facts from '../../../components/Facts.astro';
+import Sun from '../../../components/Sun.astro';
+import Faq from '../../../components/Faq.astro';
+import PlacePatch from '../../../components/PlacePatch.astro';
+import { i18n, itemPaths, lcfirst, rtrimDot, type Lang } from '../../../lib/i18n';
+import { districtBy, paths, PLACE_STYLE, travel } from '../../../lib/data';
+import { abs, addr, geo, ld } from '../../../lib/seo';
+export const getStaticPaths = () => itemPaths(travel, (p) => paths.travel(p).split('/')[1]);
+const { lang, item: p } = Astro.props as { lang: Lang; item: any };
+const i = i18n(lang), { t, tf } = i, path = paths.travel(p), nm = i.name(p), desc = i.f(p, 'desc') as string, best = i.season(p.best);
+const d = districtBy.get(p.district), dn = d ? i.name(d) : p.district, co = i.coords(p.lat, p.lon);
+const rel = [...new Set([...travel.filter((x) => x.district === p.district), ...travel.filter((x) => x.type === p.type)])].filter((x) => x !== p).slice(0, 4);
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Travel'), path: 'travel' }, { name: nm }];
+const qa: [string, string][] = [
+  [tf('Where is %s?', nm), tf('%s is in %s district, Bangladesh, at %s.', nm, dn, co)],
+  [tf('When is the best time to visit %s?', nm), tf('The best season to visit %s is %s.', nm, best)],
+  [tf('What is %s known for?', nm), desc],
+];
+if (p.how_to_reach) qa.push([tf('How do I get to %s?', nm), i.f(p, 'how_to_reach')]);
+if (p.cost) qa.push([tf('How much does it cost to visit %s?', nm), rtrimDot(i.f(p, 'cost')) + (i.bn ? '।' : '.')]);
+const seo = { title: tf('%s - Bangladesh Travel Guide', nm), description: tf('%s. Located in %s district, Bangladesh. Best time to visit: %s.', rtrimDot(desc), dn, best), type: 'article', crumbs,
+  ld: [ld.thing({ '@type': 'TouristAttraction', name: nm, description: desc, url: abs(i, path), geo: geo(p.lat, p.lon), address: addr(p.district), touristType: p.type }), ld.faq(qa)] };
+---
+<Base lang={lang} path={path} cloth={PLACE_STYLE[p.type]?.[1]} seo={seo}>
+  <Head lang={lang} title={nm} alt={i.other(p)} altLang={i.bn ? 'en' : 'bn'} crumbs={crumbs} lead={desc}><Locator slot="art" districts={[p.district]} pins={[p]} /></Head>
+  <Section><div class="split">
+    <div class="prose">
+      {p.history && <Fragment><h2>{t('History')}</h2><p>{i.f(p, 'history')}</p></Fragment>}
+      {p.how_to_reach && <Fragment><h2>{t('How to reach:').replace(/[:：]$/, '')}</h2><p>{i.f(p, 'how_to_reach')}</p></Fragment>}
+      <h2>{t('Planning your trip')}</h2>
+      <p set:html={tf('The best window for %s is <strong>%s</strong>. November to February is the easiest season for travel across Bangladesh generally - cool and dry - while the monsoon between June and September is when the haors, waterfalls and hills are at their most dramatic.', nm, best)} />
+      {d && <p>{tf('%s is known for %s.', dn, lcfirst(rtrimDot(i.f(d, 'famous'))))}</p>}
+      {p.tips?.length > 0 && <Fragment><h2>{t('Tips for visiting')}</h2><ul>{i.f(p, 'tips').map((x: string) => <li>{x}</li>)}</ul></Fragment>}
+      {p.nearby?.length > 0 && <Fragment><h2>{t('Nearby')}</h2><ul>{i.f(p, 'nearby').map((x: string) => <li>{x}</li>)}</ul></Fragment>}
+    </div>
+    <div>
+      <Facts rows={[[t('Best time'), best], [t('District'), dn, d && i.url(paths.district(d))], d && [t('Division'), t(d.division), i.url(paths.division(d.division))], [t('Type'), t(p.type)], p.cost && [t('Cost'), i.f(p, 'cost')], [t('Coordinates'), co]]} />
+      <p style="margin:1rem 0 1.6rem;display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn" href={i.url('map')}>{t('Find it on the map →').replace(/\s*→$/, '')}</a><a class="btn quiet" href={i.url('transport')}>{t('How to travel →').replace(/\s*→$/, '')}</a></p>
+      <Sun lang={lang} lat={p.lat} lon={p.lon} place={nm} />
+      {d && <p style="margin-top:.7rem"><a href={i.url(paths.sun(d))}>{tf('Full sun times for %s →', dn).replace(/\s*→$/, '')}</a></p>}
+    </div>
+  </div></Section>
+  {rel.length > 0 && <Section title={t('More places like this')} more={[t('All destinations →'), i.url('travel')]}><div class="patches">{rel.map((x) => <PlacePatch lang={lang} place={x} />)}</div></Section>}
+  <Faq title={tf('Frequently asked questions about %s', nm)} qa={qa} />
+</Base>

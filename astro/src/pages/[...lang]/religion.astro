@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { nation } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t } = i, R: any[] = nation.religions, crumbs = [{ name: t('Home'), path: '' }, { name: t('Religions') }];
+const C = ['#006a4e', '#e39a0b', '#b8142f', '#263f8f', '#d6478c'];
+---
+<Base lang={lang} path="religion" seo={{ ...pageSeo(i, 'religion'), type: 'article', crumbs, ld: [ld.list('Religions of Bangladesh', R.map((r) => ({ '@type': 'Thing', name: r.name, description: r.note })))] }}>
+  <Head lang={lang} title={t('Religions of Bangladesh')} crumbs={crumbs} motif="lotus" lead={t('Bangladesh is a Muslim-majority country whose constitution guarantees the right of every citizen to practise their own faith. Eid, Durga Puja, Buddha Purnima and Christmas are all national public holidays, and Pohela Boishakh belongs to everyone.')} />
+  <Section title={t('Population by religion')} sub={t('Shares follow the most recent national population and housing census.')}>
+    <div class="share" aria-hidden="true">{R.map((r, k) => <i style={`flex:${Math.max(0.5, r.share)};background:${C[k]}`}></i>)}</div>
+    <dl class="stats num" style="margin-top:1.4rem">{R.map((r, k) => <div><dt><i class="dot" style={`background:${C[k]}`}></i>{t(r.name)}</dt><dd>{i.d(r.share)}%</dd></div>)}</dl>
+  </Section>
+  <Section title={t('Each faith, and where to find it')}><div class="rows">{R.map((r) => <div class="row faith"><h3>{t(r.name)}<span class="dim" lang={i.bn ? 'en' : 'bn'}>{i.bn ? r.name : r.bn}</span></h3><div><p style="color:var(--ink)">{t(r.note)}</p><div class="cols" style="margin-top:1rem"><div><b>{t('Notable places')}</b><ul>{r.sites.map((s: string) => <li>{t(s)}</li>)}</ul></div>{r.festivals?.length > 0 && <div><b>{t('Faith-specific observances')}</b><ul>{r.festivals.map((s: string) => <li>{t(s)}</li>)}</ul></div>}</div></div></div>)}</div></Section>
+  <Section title={t('The festival calendar')} sub={t('Religious, seasonal and national - the days the whole country stops for.')}><div class="cols" style="gap:2rem">{nation.festivals.map((f: any) => <div><p style="margin:0;color:var(--accent);font-weight:650">{t(f.when)}</p><h3>{t(f.name)} <span class="dim" style="font-weight:500" lang={i.bn ? 'en' : 'bn'}>{i.bn ? f.name : f.bn}</span></h3><p style="margin-top:.3rem">{t(f.desc)}</p></div>)}</div></Section>
+</Base>
+<style>.share { display: flex; gap: 3px; height: 4.5rem; } .share i { border-radius: 4px; } .dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .5rem; } .faith { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: .5rem 2rem; padding-block: 1.6rem; } .faith h3 { font-size: 1.6rem; } .faith h3 span { display: block; font-size: 1.15rem; font-weight: 500; } .faith li { padding: .15rem 0; color: var(--ink-2); } @media (max-width: 48rem) { .faith { grid-template-columns: 1fr; } }</style>

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Filter from '../../components/Filter.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { districtBy, paths, thanas } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, total = thanas.reduce((s, [, x]) => s + x.length, 0), crumbs = [{ name: t('Home'), path: '' }, { name: l('Thanas', 'থানা') }];
+---
+<Base lang={lang} path="thana" english seo={{ ...pageSeo(i, 'thana'), crumbs, ld: [ld.list('All Thanas of Bangladesh', thanas.map(([d]) => ({ '@type': 'AdministrativeArea', name: d + ' District Thanas' })))] }}>
+  <Head lang={lang} title={l('All thanas of Bangladesh', 'বাংলাদেশের সব থানা')} crumbs={crumbs} motif="flag" lead={l(`${total} thanas (police stations) across 64 districts. Each one covers an upazila or a metropolitan ward.`, `৬৪ জেলায় ${i.n(total)}টি থানা। প্রতিটি একটি উপজেলা বা মহানগরের একটি এলাকা দেখে।`)} />
+  <div class="wrap" style="padding-top:1.2rem">
+    <Filter lang={lang} label={l('Search thanas', 'থানা খুঁজুন')} placeholder={l('Try “Gulshan”, “Sylhet” or “Savar”…', '“Gulshan”, “Sylhet” বা “Savar” লিখে দেখুন…')} total={total} unit={l('thanas.', 'থানা।')} />
+    {thanas.map(([n, list]) => { const d = districtBy.get(n); return <section data-items><h2><a href={i.url(paths.district(d))}>{i.name(d)}</a></h2><ul>{list.map((x) => <li data-item={`${n} ${d.name} ${d.bn} ${x}`.toLowerCase()}>{x}</li>)}</ul></section>; })}
+    <p class="note" data-none hidden>{l('No thana matches that search. Try a district name or a different spelling.', 'কোনো থানা মেলেনি। জেলার নাম বা অন্য বানান দিয়ে দেখুন।')}</p>
+  </div>
+</Base>
+<style>section { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: .5rem 2rem; padding: 1.2rem 0; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 15px) top left / 100% 2px no-repeat; } h2 { font-size: 1.35rem; } ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .2rem 1.5rem; } @media (max-width: 40rem) { section { grid-template-columns: 1fr; } }</style>

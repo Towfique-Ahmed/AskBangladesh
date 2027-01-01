@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Quilt from '../../components/Quilt.astro';
+import Filter from '../../components/Filter.astro';
+import { i18n, langPaths, slug, type Lang } from '../../lib/i18n';
+import { districts, divisions, nation, paths } from '../../lib/data';
+import { abs, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i;
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Districts') }];
+const measures = Object.fromEntries(districts.map((d) => [slug(d.name), [Math.round(d.population / d.area), d.population, d.area]]));
+---
+<Base lang={lang} path="districts" seo={{ ...pageSeo(i, 'districts'), crumbs, ld: [ld.list('All 64 Districts of Bangladesh', districts.map((d) => ({ '@type': 'AdministrativeArea', name: d.name + ' District', url: abs(i, paths.district(d)), containedInPlace: { '@type': 'AdministrativeArea', name: d.division + ' Division' } })))] }}>
+  <Head lang={lang} title={t('All 64 districts')} crumbs={crumbs} motif="hill" lead={i.tf('Bangladesh is divided into 8 divisions, 64 districts (zila), %s upazilas and %s union councils. Filter by division or search for a district, a Bangla name or what a place is famous for.', i.n(nation.profile.upazilas), i.n(nation.profile.unions))} />
+  <div class="wrap lay">
+    <aside>
+      <div class="chips" role="group" aria-label={l('Colour the map by', 'মানচিত্রের রং')}>{[['', t('Division')], ['0', t('Density')], ['1', t('Population')], ['2', t('Area')]].map(([v, n], k) => <button type="button" class="chip" data-by={v} aria-pressed={k ? 'false' : 'true'}>{n}</button>)}</div>
+      <Quilt lang={lang} id="dmap" pad={false} label={t('Interactive map')} />
+      <p class="legend dim small" aria-live="polite" data-units={[l('people per km²', 'জন প্রতি বর্গকিমি'), t('people'), t('km²')].join('|')}>{l('Point at a row or a patch to find its pair.', 'সারি বা টুকরোর ওপর রাখলে তার জোড়া দেখা যাবে।')}</p>
+    </aside>
+    <div>
+      <Filter lang={lang} label={t('Search districts')} placeholder={t('Try “Sylhet”, “tea”, “beach”, “ঢাকা” or “mango”…')} chips={[['all', t('All divisions')], ...divisions.map((d) => [d.name, t(d.name)] as [string, string])]} total={64} unit={t('districts.')} />
+      {divisions.map((v) => <section data-items><h2><i style={`background:${v.color}`}></i><a href={i.url(paths.division(v.name))}>{i.tf('%s Division', t(v.name))}</a></h2>
+        <div class="rows">{v.districts.map((d: any) => <a class="row" href={i.url(paths.district(d))} data-row={slug(d.name)} data-group={d.division} data-item={[d.name, d.bn, d.division, t(d.division), d.famous, d.famous_bn, d.economy, d.culture].join(' ').toLowerCase()}>
+          <h3>{i.name(d)} <small lang={i.bn ? 'en' : 'bn'}>{i.other(d)}</small></h3><p>{i.f(d, 'famous')}</p><span class="num">{i.n(d.area)} {t('km²')}<br />{i.compact(d.population)} {t('people')}</span></a>)}</div></section>)}
+      <p class="note" data-none hidden>{t('No district matches that search. Try a division name, a Bangla name, or something a place is known for.')}</p>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="measures" set:html={JSON.stringify(measures)} />
+</Base>
+<style>
+  .lay { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 3rem; padding-top: 1.5rem; align-items: start; }
+  aside { position: sticky; top: 5rem; } aside :global(.quilt) { max-height: calc(100vh - 13rem); margin-block: 1rem; } aside { --hot: var(--ink); } .legend { min-height: 3em; }
+  section { margin-top: 1.6rem; } h2 { display: flex; align-items: center; gap: .7rem; font-size: 1.6rem; margin-bottom: .4rem; } h2 a { color: inherit; text-decoration: none; } h2 a:hover { text-decoration: underline; } h2 i { width: 1.1rem; height: 1.1rem; border-radius: 4px; }
+  .row { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto; gap: .3rem 1.4rem; } .row h3 small { display: block; font-weight: 500; font-size: 1rem; color: var(--link); } .row span { text-align: right; font-size: .95rem; white-space: nowrap; }
+  .row.on { background-color: var(--paper); box-shadow: 0 0 0 .6rem var(--paper); border-radius: 2px; }
+  @media (max-width: 62rem) { .lay { grid-template-columns: minmax(0, 1fr); gap: 1rem; } aside { position: static; } aside :global(.quilt) { max-height: 26rem; } }
+  @media (max-width: 36rem) { .row { grid-template-columns: 1fr auto; } .row p { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<script>
+  const map = document.getElementById('dmap')!, patches = [...map.querySelectorAll<SVGAElement>('a')], rows = new Map([...document.querySelectorAll<HTMLElement>('[data-row]')].map((r) => [r.dataset.row!, r]));
+  const M: Record<string, number[]> = JSON.parse(document.getElementById('measures')!.textContent!), legend = document.querySelector<HTMLElement>('.legend')!, bn = document.documentElement.lang === 'bn';
+  const num = (n: number) => { const s = n.toLocaleString('en-US'); return bn ? s.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : s; };
+  patches.forEach((p) => {
+    const r = rows.get(p.dataset.d!)!, pair = (on: boolean) => () => { p.classList.toggle('on', on); r.classList.toggle('on', on); };
+    for (const e of [p, r]) { e.addEventListener('pointerenter', pair(true)); e.addEventListener('pointerleave', pair(false)); e.addEventListener('focus', pair(true)); e.addEventListener('blur', pair(false)); }
+  });
+  const sync = () => patches.forEach((p) => p.classList.toggle('off', rows.get(p.dataset.d!)!.hidden === true));
+  document.addEventListener('filtered', sync); sync();
+  const first = new Map(patches.map((p) => [p, p.firstElementChild!.getAttribute('fill')!])), def = legend.textContent!;
+  document.querySelectorAll<HTMLElement>('[data-by]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-by]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const k = b.dataset.by!, order = k ? [...patches].sort((a, c) => M[a.dataset.d!][+k] - M[c.dataset.d!][+k]) : [];
+    patches.forEach((p) => { const el = p.firstElementChild as SVGPathElement; if (!k) { el.style.fill = first.get(p)!; return; } el.style.fill = `color-mix(in oklab, #003d2c ${Math.round((order.indexOf(p) / 63) * 100)}%, #ffe08a)`; });
+    const lo = order[0], hi = order[63], u = legend.dataset.units!.split('|')[+k];
+    legend.textContent = k ? `${lo.dataset.name} ${num(M[lo.dataset.d!][+k])} → ${hi.dataset.name} ${num(M[hi.dataset.d!][+k])} ${u}` : def;
+  }));
+</script>

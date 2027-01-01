@@ -1,0 +1,8 @@
+---
+interface Props { title?: string; sub?: string; more?: [string, string]; id?: string }
+const { title, sub, more, id } = Astro.props;
+---
+<section class="sec" id={id}><div class="wrap">
+  {title && <header><h2>{title}</h2>{sub && <p class="dim" style="margin:0" set:html={sub} />}{more && <a href={more[1]}>{more[0].replace(/\s*→$/, '')}</a>}</header>}
+  <slot />
+</div></section>

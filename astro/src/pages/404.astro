@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import SearchBox from '../components/SearchBox.astro';
+import { i18n } from '../lib/i18n';
+import { pageSeo } from '../lib/seo';
+const i = i18n('en');
+---
+<Base lang="en" path="404" cloth="indigo" seo={{ ...pageSeo(i, '404'), noindex: true }}>
+  <Head lang="en" title="This page is not on the map" motif="boat" lead="The address may have changed, or it was mistyped. Search for what you wanted, or start from the front page."><div style="margin:1.4rem 0;max-width:36rem"><SearchBox lang="en" id="q404" /></div><p style="display:flex;gap:1.2rem;flex-wrap:wrap"><a href="/">Front page</a><a href="/districts">All 64 districts</a><a href="/travel">Places to visit</a><a href="/bn" lang="bn">বাংলা সংস্করণ</a></p></Head>
+</Base>

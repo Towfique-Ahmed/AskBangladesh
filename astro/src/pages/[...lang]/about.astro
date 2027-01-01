@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import Facts from '../../components/Facts.astro';
+import Stats from '../../components/Stats.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { nation, places } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, p = nation.profile, crumbs = [{ name: t('Home'), path: '' }, { name: l('About Bangladesh', 'বাংলাদেশ পরিচিতি') }];
+---
+<Base lang={lang} path="about" cloth="green" english seo={{ ...pageSeo(i, 'about'), type: 'article', crumbs, ld: [ld.country(i)] }}>
+  <Head lang={lang} title={l('About Bangladesh', 'বাংলাদেশ পরিচিতি')} alt={i.bn ? undefined : p.bn_name} altLang="bn" crumbs={crumbs} motif="lotus" lead={l(`${p.official_name}: ${Math.round(p.population / 1e6)} million people on ${i.n(places.geography.area_km2)} km² of delta, one of the most densely populated nations on Earth.`, `গণপ্রজাতন্ত্রী বাংলাদেশ: ${i.n(places.geography.area_km2)} বর্গকিলোমিটার বদ্বীপে ${i.n(p.population / 1e7, 1)} কোটি মানুষ, পৃথিবীর সবচেয়ে ঘনবসতিপূর্ণ দেশগুলোর একটি।`)} />
+  <Section><Stats items={[[l('Population', 'জনসংখ্যা'), l(i.compact(p.population), i.n(p.population / 1e7, 1) + ' কোটি')], [t('People per km²'), i.n(p.density)], [l('Literacy rate', 'সাক্ষরতার হার'), i.d(p.literacy) + '%'], [l('Life expectancy', 'গড় আয়ু'), i.d(p.life_expectancy)]]} /><p class="dim small" style="margin-top:1rem">{p.stats_as_of}</p></Section>
+  <Section title={l('The official record', 'সরকারি তথ্য')}><div class="cols" style="--min:22rem;gap:0 4rem">
+    <Facts rows={[[l('Capital', 'রাজধানী'), l(p.capital, 'ঢাকা')], [l('Government', 'সরকার'), t(p.government)], [l('Legislature', 'আইনসভা'), p.legislature], [l('Independence', 'স্বাধীনতা'), p.independence], [l('Constitution', 'সংবিধান'), p.constitution], [l('UN member since', 'জাতিসংঘ সদস্য'), p.un_member]]} />
+    <Facts rows={[[l('Official language', 'রাষ্ট্রভাষা'), l(p.official_lang, 'বাংলা')], [t('Currency'), p.currency], [l('Calling code', 'কলিং কোড'), p.calling_code], [l('Internet domain', 'ইন্টারনেট ডোমেইন'), p.internet_tld], [l('Driving side', 'গাড়ি চলে'), l(p.driving_side, 'বাম দিকে')], [l('ISO codes', 'আইএসও কোড'), p.iso], [l('GDP (nominal)', 'জিডিপি (নামিক)'), p.gdp_nominal], [l('GDP (PPP)', 'জিডিপি (পিপিপি)'), p.gdp_ppp], [l('Member of', 'সদস্যপদ'), p.organisations.join(', ')]]} />
+  </div></Section>
+  <Section title={l('National symbols', 'জাতীয় প্রতীক')}><dl class="sym">{nation.symbols.map((s: any) => <div><dt>{t(s.item)}</dt><dd>{t(s.value)}</dd></div>)}</dl></Section>
+  <Section title={l('Two thousand years, briefly', 'সংক্ষেপে দুই হাজার বছর')}><ol class="line">{nation.timeline.map((x: any) => <li><b class="out">{x.year}</b><p>{x.event}</p></li>)}</ol></Section>
+  <Section title={l('The economy', 'অর্থনীতি')}><div class="split"><p style="font-size:1.25rem">{nation.economy.summary}</p><ul class="rows">{nation.economy.points.map((x: string) => <li>{x}</li>)}</ul></div></Section>
+  <Section title={l('What Bangladesh eats', 'বাংলাদেশের খাবার')}><div class="cols" style="--min:15rem">{nation.food.map((f: any) => <div><h3>{f.name}</h3><p class="dim" style="margin-top:.2rem">{f.desc}</p></div>)}</div></Section>
+  <Section title={l('Things people get surprised by', 'যা শুনে অনেকে অবাক হন')}><ul class="facts2">{nation.facts.map((f: string) => <li>{f}</li>)}</ul></Section>
+</Base>
+<style>.sym { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2rem; margin: 0; } dt { color: var(--ink-2); } .sym dd { margin: 0; font-weight: 650; font-size: 1.12rem; line-height: 1.4; } .line { list-style: none; margin: 0; padding: 0; } .line li { display: grid; grid-template-columns: 11rem minmax(0, 60ch); gap: 0 2rem; padding: .9rem 0; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 15px) top left / 100% 2px no-repeat; } .line .out { font-size: 1.7rem; color: var(--accent); } .facts2 { columns: 24rem 2; column-gap: 4rem; } .facts2 li { break-inside: avoid; padding: .6rem 0; } @media (max-width: 40rem) { .line li { grid-template-columns: 1fr; } }</style>

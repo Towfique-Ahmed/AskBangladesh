@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Filter from '../../components/Filter.astro';
+import Faq from '../../components/Faq.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { news, newsAsOf, paths } from '../../lib/data';
+import { abs, APP, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tf } = i, asOf = i.date(newsAsOf), topics = [...new Set(news.map((n) => n.category))], crumbs = [{ name: t('Home'), path: '' }, { name: t('News') }];
+const qa: [string, string][] = [
+  [t('Where does this news come from?'), t('Every story is written by the AskBangladesh news desk and published on this site. Each article names the reporting it draws on at the bottom of the page.')],
+  [t('How often is the news section updated?'), tf('The list was last reviewed on %s. Older items are removed as they go stale. Check the linked source for anything that may have changed since.', asOf)],
+  [t('Which topics are covered?'), t('Technology, tourism and travel, economy and trade, environment and climate, and education, with a focus on stories that affect people living in, visiting or doing business with Bangladesh.')],
+];
+---
+<Base lang={lang} path="news" seo={{ ...pageSeo(i, 'news'), crumbs, ld: [ld.list(t('Trending Bangladesh News'), news.map((n) => ({ '@type': 'NewsArticle', headline: i.f(n, 'title'), description: i.f(n, 'summary'), datePublished: n.date, url: abs(i, paths.news(n)), articleSection: n.category, publisher: { '@type': 'Organization', name: APP } }))), ld.faq(qa)] }}>
+  <Head lang={lang} title={t('Bangladesh News: Economy, Tech & Tourism')} crumbs={crumbs} motif="news" lead={tf('What is moving in Bangladesh right now - trade talks and investment, digital jobs, reopened islands, the taka, climate and wildlife. Original stories from the AskBangladesh news desk, written and published here. Last reviewed %s.', asOf)} />
+  <div class="wrap" style="padding-top:1.2rem">
+    <Filter lang={lang} label={t('Search the news')} placeholder={t('Try “St Martin”, “jobs”, “remittance” or “AI”…')} chips={[['all', t('Everything')], ...topics.map((x) => [x, t(x)] as [string, string])]} total={news.length} unit={t('stories.')} />
+    <div class="grid">{news.map((n) => <a href={i.url(paths.news(n))} data-group={n.category} data-item={[n.title, n.summary, n.category, n.title_bn, n.summary_bn, t(n.category)].join(' ').toLowerCase()}><p class="dim small">{t(n.category)}, <time datetime={n.date}>{i.date(n.date)}</time></p><h2>{i.f(n, 'title')}</h2><p>{i.f(n, 'summary')}</p></a>)}</div>
+    <p class="note" data-none hidden>{t('Nothing matches that search. Try “tech”, “tourism” or “economy”.')}</p>
+  </div>
+  <Faq title={t('Frequently asked questions about this news section')} qa={qa} />
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 2.2rem 2.5rem; margin-top: 1rem; } a { color: inherit; text-decoration: none; padding-top: 1rem; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 15px) top left / 100% 2px no-repeat; } a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; } h2 { font-size: 1.45rem; margin-bottom: .5rem; } p { margin-bottom: .4rem; }
+  @media (min-width: 60rem) { .grid > :first-child { grid-column: span 2; } .grid > :first-child h2 { font-size: 2.6rem; font-stretch: 80%; } }
+</style>

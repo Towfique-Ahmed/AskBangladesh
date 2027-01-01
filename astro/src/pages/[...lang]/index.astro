@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quilt from '../../components/Quilt.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import Section from '../../components/Section.astro';
+import PlacePatch from '../../components/PlacePatch.astro';
+import Motif from '../../components/Motif.astro';
+import Sun from '../../components/Sun.astro';
+import { i18n, langPaths, slug, type Lang } from '../../lib/i18n';
+import { nation, news, paths, places, travel } from '../../lib/data';
+import { GROUPS, navLabel } from '../../lib/nav';
+import { abs, ld, pageSeo } from '../../lib/seo';
+import { gold, rates, today } from '../../lib/snapshot';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i;
+const lead = news[0], rest = news.slice(1, 6);
+const pick = ['coxs-bazar-sea-beach', 'sundarbans', 'sajek-valley', 'sreemangal', 'somapura-mahavihara', 'sixty-dome-mosque'];
+const found = pick.map((p) => travel.find((x) => slug(x.name).startsWith(p))).filter(Boolean) as any[];
+const show = [...found, ...travel.filter((x) => !found.includes(x))].slice(0, 6);
+const asks = l('Sylhet|gold|sunset|e-passport|Padma Bridge', 'সিলেট|সোনা|সূর্যাস্ত|পাসপোর্ট|পদ্মা সেতু').split('|');
+const asOf = l('As of ', 'হালনাগাদ ') + i.longDate(today);
+---
+<Base lang={lang} path="" cloth="green" seo={{ ...pageSeo(i, 'home'), ld: [ld.country(i), ld.links('AskBangladesh', GROUPS.flatMap((g) => g.items.map(([p, x]) => [navLabel(i, x), abs(i, p)] as [string, string])))] }}>
+  <div class="cloth hero"><div class="wrap">
+    <div class="ask">
+      <h1>{t('Ask anything about')} {t('Bangladesh')}</h1>
+      <SearchBox lang={lang} id="ask" />
+      <p class="try">{l('Try', 'যেমন')} {asks.map((a) => <a href={i.url('search') + '?q=' + encodeURIComponent(a)}>{a}</a>)}</p>
+      <p class="count">{l(`${places.geography.rivers_count} rivers, 64 districts and ${Math.round(nation.profile.population / 1e6)} million people, stitched into one place.`, `${i.n(places.geography.rivers_count)}টি নদী, ৬৪টি জেলা আর ${i.n(nation.profile.population / 1e7, 1)} কোটি মানুষ, এক সুতোয় গাঁথা।`)}</p>
+    </div>
+    <div class="land"><Quilt lang={lang} id="hero-map" label={t('Interactive map')} echo={['#ffffff', '#ffd05a', '#ff8fa0']} /><p class="tip" data-tip data-def={l('Pick a district', 'একটি জেলা বেছে নিন')}>{l('Pick a district', 'একটি জেলা বেছে নিন')}</p></div>
+  </div></div>
+  <div class="edge" aria-hidden="true"></div>
+
+  <Section title={l('Today in Bangladesh', 'আজকের বাংলাদেশ')} sub={`<span data-date>${i.longDate(today)}</span>`}>
+    <div class="board">
+      <a class="b-time" href={i.url('time')}><span>{t('Time in Bangladesh')}</span><b class="out" data-clock="s">--:--:--</b><small>UTC+06:00</small></a>
+      <a class="b-usd" href={i.url('currency')}><span>{t('US Dollar')}</span><b class="out" data-fx="USD:inv:2">৳ {i.n(1 / rates.rates.USD, 2)}</b><small data-live="fx">{asOf}</small></a>
+      <a class="b-gold" href={i.url('gold')}><span>{l('Gold, 22K per bhori', 'সোনা, ২২ ক্যারেট, প্রতি ভরি')}</span><b class="out" data-metal="gold:22K:bhori:0">৳ {i.n(gold.gold[0].bhori)}</b><small data-live="gold">{asOf}</small></a>
+      <a class="b-sun" href={i.url('sunrise-sunset')} aria-label={t('Sunrise & sunset')}><Sun lang={lang} lat={23.8103} lon={90.4125} place={t('Dhaka')} /></a>
+    </div>
+  </Section>
+
+  <Section title={l('The whole cloth', 'পুরো কাঁথাটা')}>
+    <div class="cloths">{GROUPS.map((g) => <div class={`cloth c-${g.cloth} g-${g.id}`}><Motif name={g.motif} rings={8} class="bg" />
+      <h3>{l(g.en, g.bn)}</h3><p>{l(g.note[0], g.note[1])}</p>
+      <ul>{g.items.map(([p, n]) => <li><a href={i.url(p)}>{navLabel(i, n)}</a></li>)}</ul></div>)}</div>
+  </Section>
+
+  <Section title={t('Trending in Bangladesh')} more={[t('All news →'), i.url('news')]}>
+    <div class="split">
+      <a class="lead-story" href={i.url(paths.news(lead))}><p class="dim">{t(lead.category)}, {i.date(lead.date)}</p><h3>{i.f(lead, 'title')}</h3><p>{i.f(lead, 'summary')}</p></a>
+      <div class="rows">{rest.map((n) => <a class="row" href={i.url(paths.news(n))}><h3>{i.f(n, 'title')}</h3><p class="small">{t(n.category)}, {i.date(n.date)}</p></a>)}</div>
+    </div>
+  </Section>
+
+  <Section title={t('Where to go')} more={[t('See all destinations →'), i.url('travel')]}><div class="patches three">{show.map((p) => <PlacePatch lang={lang} place={p} />)}</div></Section>
+
+  <Section title={t('National identity')} more={[t('Full national profile →'), i.url('about')]}>
+    <dl class="ident">{nation.symbols.slice(0, 8).map((s: any) => <div><dt>{t(s.item)}</dt><dd>{t(s.value)}</dd></div>)}</dl>
+  </Section>
+
+  <section class="sec"><div class="cloth c-red help"><div class="wrap"><h2>{t('If you need help right now')}</h2><p>{t('National hotlines, free from any Bangladeshi number.')}</p>
+    <ul>{nation.emergency.slice(0, 5).map((e: any) => <li><a href={'tel:' + e.number}><b class="out">{i.d(e.number)}</b><span>{t(e.service)}</span></a></li>)}</ul></div></div></section>
+</Base>
+<style>
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2rem; min-height: min(46rem, calc(100vh - 6rem)); }
+  .ask { padding-block: 3rem; position: relative; z-index: 2; }
+  .ask h1 { font-size: clamp(3rem, 7.2vw, 6rem); max-width: 10ch; margin-bottom: 2rem; }
+  .ask:lang(bn) h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); max-width: 16ch; }
+  .ask :global(.search) { max-width: 36rem; }
+  .try { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+  .count { margin-top: 2rem; max-width: 34ch; font-size: 1.15rem; line-height: 1.45; }
+  .land { position: relative; --seam: var(--cloth); }
+  .land :global(svg) { max-height: 48rem; margin-block: -1rem; }
+  .tip { position: absolute; left: 0; bottom: 4%; margin: 0; font-weight: 700; font-size: 1.5rem; font-stretch: 84%; pointer-events: none; width: max-content; line-height: 1.15; background: var(--cloth); padding: .3rem .8rem .3rem 0; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr) minmax(0, 1.55fr); gap: 0; background: var(--paper); border-radius: 10px; }
+  .board > a { padding: 1.4rem 1.5rem; color: inherit; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-width: 0; }
+  .board > a:not(.b-sun) { background: repeating-linear-gradient(180deg, var(--line) 0 9px, transparent 9px 15px) right / 2px 100% no-repeat; }
+  .board .out { font-size: clamp(1.7rem, 2.9vw, 2.65rem); white-space: nowrap; }
+  .board span:not(.dim) { font-weight: 600; } .board small { color: var(--ink-2); font-size: .9rem; }
+  .board a:hover > span { text-decoration: underline; }
+  .b-sun { padding: 0 !important; } .b-sun :global(.sun) { height: 100%; }
+  .cloths { display: grid; grid-template-columns: 1.35fr 1fr 1.35fr; grid-template-areas: 'l l t' 'j p p'; gap: 6px; }
+  .g-land { grid-area: l; } .g-today { grid-area: t; } .g-travel { grid-area: j; } .g-people { grid-area: p; }
+  .cloths > div { padding: 1.8rem; border-radius: 10px; min-height: 16rem; display: flex; flex-direction: column; }
+  .cloths h3 { font-size: 2.3rem; font-stretch: 80%; } .cloths p { max-width: 30ch; margin: .3rem 0 1.6rem; }
+  .cloths ul { margin-top: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-weight: 650; font-size: 1.12rem; max-width: 34rem; }
+  .cloths :global(.bg) { position: absolute; width: 26rem; max-width: none; right: -7rem; top: -7rem; z-index: -1; opacity: .9; }
+  .g-today :global(.bg), .g-travel :global(.bg) { width: 20rem; right: -6.2rem; top: -5.6rem; }
+  .lead-story { color: inherit; text-decoration: none; } .lead-story h3 { font-size: clamp(1.8rem, 3.6vw, 3rem); font-stretch: 80%; margin-bottom: .8rem; } .lead-story:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; } .lead-story p { font-size: 1.15rem; max-width: 52ch; }
+  .rows > :first-child { padding-top: 0; background: none; }
+  .three { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
+  .ident { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2rem; margin: 0; }
+  .ident dt { color: var(--ink-2); } .ident dd { margin: 0; font-weight: 650; font-size: 1.12rem; line-height: 1.4; }
+  .help { padding-block: 2.6rem; } .help ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.4rem 2rem; margin-top: 1.6rem; } .help li a { text-decoration: none; display: block; } .help li a:hover span { text-decoration: underline; } .help .out { display: block; }
+  section:has(.help) { padding-bottom: 0 !important; }
+  @media (max-width: 62rem) {
+    .board { grid-template-columns: 1fr 1fr; } .b-sun { grid-column: 1 / -1; } .b-gold { background: none !important; } .b-time { grid-column: 1 / -1; background: none !important; }
+    .cloths { grid-template-columns: 1fr; grid-template-areas: 'l' 't' 'j' 'p'; } .cloths .cloth :global(.bg) { width: 17rem; right: -5rem; top: -5rem; } .cloths p { max-width: 24ch; }
+  }
+  @media (max-width: 48rem) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 0; } .ask { padding-block: 2.2rem 1rem; } .count { margin-top: 1.2rem; }
+    .land { margin-inline: 1rem; padding-bottom: 1.5rem; }
+    .board > a:not(.b-sun) { padding: 1rem 1.1rem; }
+  }
+</style>
+<script>
+  const tip = document.querySelector<HTMLElement>('[data-tip]')!;
+  document.querySelectorAll<SVGAElement>('#hero-map a').forEach((a) => {
+    a.addEventListener('pointerenter', () => (tip.textContent = a.dataset.name!));
+    a.addEventListener('pointerleave', () => (tip.textContent = tip.dataset.def!));
+  });
+</script>

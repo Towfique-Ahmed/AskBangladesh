@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { abs, ld, pageSeo, SITE } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('Contact Us') }];
+const why = [['Report an error', 'Found incorrect data - a wrong population figure, a broken government link, or a misplaced map pin? Let us know and we will fix it.', 'ভুল জানান', 'ভুল তথ্য, অচল লিংক বা ভুল জায়গায় পিন চোখে পড়লে জানান, আমরা ঠিক করব।'], ['Suggest a feature', 'Have an idea for a new tool, a missing dataset, or a page that would be useful? We are always looking to improve.', 'প্রস্তাব দিন', 'নতুন কোনো টুল, তথ্য বা পাতার কথা মাথায় এলে লিখুন।'], ['Collaboration', 'Interested in contributing data, translations, or integrations? We are open to partnerships that help make Bangladesh information more accessible.', 'একসঙ্গে কাজ', 'তথ্য, অনুবাদ বা সংযুক্তিতে সাহায্য করতে চাইলে আমরা আগ্রহী।'], ['Legal', 'For any legal inquiries, DMCA requests, or questions about our privacy policy or terms.', 'আইনি বিষয়', 'আইনি প্রশ্ন, কপিরাইট অনুরোধ, গোপনীয়তা নীতি বা শর্তাবলি বিষয়ে।']];
+---
+<Base lang={lang} path="contact" cloth="indigo" seo={{ ...pageSeo(i, 'contact'), crumbs, ld: [ld.thing({ '@type': 'ContactPage', name: 'Contact AskBangladesh', url: abs(i, 'contact'), publisher: { '@id': SITE + '/#organization' } })] }}>
+  <Head lang={lang} title={t('Contact Us')} crumbs={crumbs} motif="boat" lead={l('Have a question, spotted an error, or want to suggest an improvement? We would love to hear from you.', 'প্রশ্ন আছে, ভুল চোখে পড়েছে, বা কোনো পরামর্শ? আমাদের লিখুন।')}><p style="margin-top:1.4rem"><a class="btn" href="mailto:hello@towfique.com">hello@towfique.com</a></p><p>{l('We aim to respond within 48 hours. For urgent matters, put “URGENT” in the subject line.', 'আমরা ৪৮ ঘণ্টার মধ্যে উত্তর দেওয়ার চেষ্টা করি। জরুরি হলে বিষয়ের ঘরে “URGENT” লিখুন।')}</p></Head>
+  <Section title={l('What you can write about', 'যে বিষয়ে লিখতে পারেন')}><div class="cols" style="--min:22rem">{why.map(([a, b, c, d]) => <div><h3>{l(a, c)}</h3><p style="margin-top:.3rem">{l(b, d)}</p></div>)}</div><p style="margin-top:2rem">{l('This project is built and maintained by', 'এই প্রকল্পটি তৈরি ও দেখাশোনা করে')} <a href="https://towfique.com" target="_blank" rel="noopener noreferrer">towfique.com</a>.</p></Section>
+</Base>

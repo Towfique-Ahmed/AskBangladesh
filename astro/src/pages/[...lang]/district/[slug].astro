@@ -1,0 +1,56 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Head from '../../../components/Head.astro';
+import Locator from '../../../components/Locator.astro';
+import Section from '../../../components/Section.astro';
+import Facts from '../../../components/Facts.astro';
+import Stats from '../../../components/Stats.astro';
+import Sun from '../../../components/Sun.astro';
+import Faq from '../../../components/Faq.astro';
+import PlacePatch from '../../../components/PlacePatch.astro';
+import { i18n, itemPaths, lcfirst, rtrimDot, type Lang } from '../../../lib/i18n';
+import { districts, paths, places, thanas, travel, universities } from '../../../lib/data';
+import { sunRange } from '../../../lib/sun';
+import { today } from '../../../lib/snapshot';
+import { abs, addr, geo, ld } from '../../../lib/seo';
+export const getStaticPaths = () => itemPaths(districts, (d) => paths.district(d).split('/')[1]);
+const { lang, item: d } = Astro.props as { lang: Lang; item: any };
+const i = i18n(lang), { t, tf, l } = i;
+const nm = i.name(d), div = t(d.division), famous = i.f(d, 'famous') as string, density = d.population / d.area;
+const sr = sunRange(d.lat, d.lon, today.getUTCFullYear());
+const spots = travel.filter((p) => p.district === d.name), peaks = places.mountains.filter((m: any) => m.district === d.name);
+const unis = universities.filter((u) => u.district === d.name), sib = districts.filter((x) => x.division === d.division && x !== d);
+const th = thanas.find(([k]) => k === d.name)?.[1] ?? [];
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Districts'), path: 'districts' }, { name: tf('%s Division', div), path: paths.division(d.division) }, { name: nm }];
+const qa: [string, string][] = [
+  [tf('Which division is %s in?', nm), tf('%s district belongs to %s division, one of the eight divisions of Bangladesh.', nm, div)],
+  [tf('What is the population of %s?', nm), tf('%s has a population of roughly %s, across an area of %s square kilometres.', nm, i.n(d.population), i.n(d.area, 1))],
+  [tf('What is %s famous for?', nm), famous],
+  [l(`When does the sun rise and set in ${nm}?`, `${nm} জেলায় সূর্য কখন ওঠে ও অস্ত যায়?`), l(`Over the year, sunrise in ${nm} moves between ${sr.rise[0]} and ${sr.rise[1]}, and sunset between ${sr.set[0]} and ${sr.set[1]}, Bangladesh Standard Time.`, `সারা বছরে ${nm} জেলায় সূর্যোদয় হয় ${i.d(sr.rise[0])} থেকে ${i.d(sr.rise[1])}-এর মধ্যে, আর সূর্যাস্ত ${i.d(sr.set[0])} থেকে ${i.d(sr.set[1])}-এর মধ্যে, বাংলাদেশ মান সময়ে।`)],
+  [tf('What is the main industry in %s?', nm), i.f(d, 'economy')],
+];
+const seo = { title: tf('%s District - Area, Population & Places', nm), description: tf('%s district in %s division, Bangladesh: %s km², about %s people. %s.', nm, div, i.n(d.area), i.compact(d.population), rtrimDot(famous)), type: 'article', crumbs,
+  ld: [ld.thing({ '@type': 'AdministrativeArea', name: d.name + ' District', alternateName: d.bn, description: famous, url: abs(i, paths.district(d)), geo: geo(d.lat, d.lon), containedInPlace: { '@type': 'AdministrativeArea', name: d.division + ' Division', url: abs(i, paths.division(d.division)) }, address: addr(undefined, { addressRegion: d.division }) }), ld.faq(qa)] };
+---
+<Base lang={lang} path={paths.district(d)} seo={seo}>
+  <Head lang={lang} title={tf('%s District', nm)} alt={i.other(d)} altLang={i.bn ? 'en' : 'bn'} crumbs={crumbs} lead={tf('%s is one of the 64 districts of Bangladesh and sits in %s division. It covers %s km² and is home to roughly %s people. It is best known for %s.', nm, div, i.n(d.area, 1), i.n(d.population), lcfirst(rtrimDot(famous)))}><Locator slot="art" districts={[d.name]} /></Head>
+  <Section><Stats items={[[t('Area (km²)'), i.n(d.area)], [t('Population'), i.n(d.population)], [t('People per km²'), i.n(density)], [t('Upazilas'), i.n(d.upazilas)]]} /></Section>
+  <Section><div class="split">
+    <div class="prose">
+      <h2>{tf('History of %s', nm)}</h2><p>{i.f(d, 'history')}</p>
+      <h2>{t('Economy')}</h2><p>{i.f(d, 'economy')}</p>
+      <h2>{t('Culture & cuisine')}</h2><p>{i.f(d, 'culture')}</p>
+      {d.attractions?.length > 0 && <Fragment><h2>{t('Top attractions')}</h2><ul>{i.f(d, 'attractions').map((a: string) => <li>{a}</li>)}</ul></Fragment>}
+    </div>
+    <div>
+      <Sun lang={lang} lat={d.lat} lon={d.lon} place={nm} />
+      <p style="margin:.7rem 0 1.6rem"><a href={i.url(paths.sun(d))}>{tf('Full sun times for %s →', nm).replace(/\s*→$/, '')}</a></p>
+      <Facts rows={[[t('Division'), div, i.url(paths.division(d.division))], [t('Coordinates'), i.coords(d.lat, d.lon)], [t('Time zone'), t('BST (UTC+06:00)')], ...peaks.map((m: any) => [m.name, `${i.n(m.height)} ${t('m')}`] as [string, string])]} />
+      {th.length > 0 && <details style="margin-top:1.4rem"><summary style="cursor:pointer;font-weight:650">{l(`${th.length} thanas`, `${i.n(th.length)}টি থানা`)}</summary><p class="dim" style="margin-top:.6rem">{th.join(', ')}</p></details>}
+    </div>
+  </div></Section>
+  {spots.length > 0 && <Section title={tf('Places to visit in %s', nm)}><div class="patches">{spots.map((p) => <PlacePatch lang={lang} place={p} />)}</div></Section>}
+  {unis.length > 0 && <Section title={l(`Universities in ${nm}`, `${nm} জেলার বিশ্ববিদ্যালয়`)}><div class="tags">{unis.map((u) => <a class="tag" href={i.url(paths.university(u))}>{i.name(u)}</a>)}</div></Section>}
+  <Section title={tf('Other districts in %s', div)}><div class="tags">{sib.map((x) => <a class="tag" href={i.url(paths.district(x))}>{i.name(x)}</a>)}</div></Section>
+  <Faq title={tf('Frequently asked questions about %s', nm)} qa={qa} />
+</Base>

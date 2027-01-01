@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import Facts from '../../components/Facts.astro';
+import Stats from '../../components/Stats.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { places } from '../../lib/data';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tx, l } = i, g = places.geography, crumbs = [{ name: t('Home'), path: '' }, { name: t('Geography') }];
+const D: Record<string, string> = { North: 'উত্তর', South: 'দক্ষিণ', East: 'পূর্ব', West: 'পশ্চিম' };
+---
+<Base lang={lang} path="geography" english seo={{ ...pageSeo(i, 'geography'), type: 'article', crumbs, ld: [ld.country(i)] }}>
+  <Head lang={lang} title={t('The land of rivers')} crumbs={crumbs} motif="wave" lead={l(`Bangladesh sits in Asia, in ${g.subregion}, on the ${g.delta}. It is mostly flat and green, until the south-east rises into the Chittagong Hill Tracts.`, 'দক্ষিণ এশিয়ায়, গঙ্গা–ব্রহ্মপুত্র–মেঘনা বদ্বীপের ওপর বাংলাদেশ; এটি পৃথিবীর সবচেয়ে বড় বদ্বীপ। দেশের বেশির ভাগ সমতল ও সবুজ, কেবল দক্ষিণ-পূর্বে পার্বত্য চট্টগ্রামে গিয়ে ভূমি উঁচু হয়েছে।')} />
+  <Section><Stats items={[[l('Total area (km²)', 'মোট আয়তন (বর্গকিমি)'), i.n(g.area_km2)], [l('Rivers', 'নদী'), i.n(g.rivers_count)], [l('Coastline (km)', 'উপকূলরেখা (কিমি)'), i.n(g.coastline_km)], [l('Highest point (m)', 'সর্বোচ্চ বিন্দু (মি)'), i.n(g.highest_point.height_m)], [l('Mean elevation (m)', 'গড় উচ্চতা (মি)'), i.n(g.mean_elevation_m)]]} /></Section>
+  <Section title={t('Where exactly is it?')}><div class="cols" style="--min:22rem;gap:2rem 4rem">
+    <Facts rows={[[l('Continent', 'মহাদেশ'), l(g.continent, 'এশিয়া')], [l('Sub-region', 'উপ-অঞ্চল'), l(g.subregion, 'দক্ষিণ এশিয়া')], [l('Tectonic plate', 'ভূত্বকীয় পাত'), l(g.tectonic_plate, 'ভারতীয় পাত')], [l('Sea', 'সাগর'), l(g.sea, 'বঙ্গোপসাগর')], [l('Land / water', 'স্থল / জল'), `${i.n(g.land_km2)} / ${i.n(g.water_km2)} ${t('km²')}`]]} />
+    <div><h3>{tx('🧭 Neighbours & borders')}</h3><div class="border num">{Object.entries(g.borders as Record<string, number>).map(([c, km]) => <div style={`flex:${km}`} class={c}><b>{l(c, c === 'India' ? 'ভারত' : 'মিয়ানমার')}</b><span>{i.n(km)} {t('km')}</span></div>)}</div><p class="dim">{t('Bangladesh is bordered by India on the west, north and east, by Myanmar in the south-east, and by the Bay of Bengal to the south.')}</p></div>
+  </div></Section>
+  <Section title={t('Six seasons, not four')} sub={t('The Bengali calendar divides the year into six distinct seasons.')}>
+    <ol class="seasons">{g.climate.map((s: any, k: number) => <li class={`s${k}`}><h3>{l(s.season, s.bn)}</h3>{!i.bn && <p lang="bn">{s.bn}</p>}<p><b>{i.season(s.months)}</b><br />{i.d(s.temp)}</p><p>{s.note}</p></li>)}</ol>
+  </Section>
+  <Section title={t('The four corners')} sub={t('The furthest points in each direction.')}><div class="cols" style="--min:14rem">{Object.entries(g.extremes as Record<string, any>).map(([d, p]) => <div><p class="dim" style="margin:0">{l(d + 'ernmost', 'সর্ব ' + D[d])}</p><h3>{p.name}</h3><p class="num">{i.coords(p.lat, p.lon)}</p></div>)}</div></Section>
+  <Section title={t('Mountains & peaks')} sub={t('Almost all of them stand in the Chittagong Hill Tracts.')} more={[l('Every peak by height', 'উচ্চতা অনুযায়ী সব পাহাড়'), i.url('mountains')]}><Facts rows={[...places.mountains].sort((a: any, b: any) => b.height - a.height).slice(0, 5).map((m: any) => [m.name, `${i.n(m.height)} m`])} /></Section>
+  <Section title={t('Major rivers')} more={[l('All rivers by length', 'দৈর্ঘ্য অনুযায়ী সব নদী'), i.url('rivers')]}><Facts rows={[...places.rivers].sort((a: any, b: any) => b.length - a.length).slice(0, 5).map((r: any) => [i.name(r), `${i.n(r.length)} ${t('km')}`])} /></Section>
+</Base>
+<style>
+  .border { display: flex; gap: 4px; margin: .8rem 0 1rem; color: #fff; } .border > div { padding: .8rem 1rem; border-radius: 6px; background: var(--green); min-width: 7rem; } .border .Myanmar { background: var(--red); } .border b, .border span { display: block; }
+  .seasons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; } .seasons li { padding: 1.2rem 1.1rem; color: #fff; border-radius: 8px; } .seasons h3 { font-stretch: 80%; font-size: 1.4rem; } .seasons p { margin: .5rem 0 0; line-height: 1.45; }
+  .s0 { background: #b5331c; } .s1 { background: #1c4f86; } .s2 { background: #0b7285; } .s3 { background: #8a5a06; } .s4 { background: #3d4f74; } .s5 { background: #b0285f; }
+  @media (max-width: 70rem) { .seasons { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 40rem) { .seasons { grid-template-columns: 1fr; } }
+</style>

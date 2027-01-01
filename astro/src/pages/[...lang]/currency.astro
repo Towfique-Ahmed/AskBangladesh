@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { currencies } from '../../lib/rates';
+import { rates, today } from '../../lib/snapshot';
+import { ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, tf, tx, l } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('Currency Converter') }];
+const list = Object.entries(currencies), r = rates.rates, asOf = l('As of ', 'হালনাগাদ ') + i.longDate(today);
+const corridors = ['USD', 'SAR', 'AED', 'MYR', 'GBP', 'KWD', 'EUR', 'QAR', 'OMR', 'SGD', 'INR', 'CAD'];
+---
+<Base lang={lang} path="currency" seo={{ ...pageSeo(i, 'currency'), crumbs, ld: [ld.app(i, 'BDT Currency Converter', 'Convert the Bangladeshi Taka against 30+ world currencies with live exchange rates.', 'currency')] }}>
+  <Head lang={lang} title={t('Taka currency converter')} crumbs={crumbs} motif="coin" lead={tf('The Bangladeshi Taka (BDT, ৳) against %s world currencies.', i.n(list.length - 1))}><p style="margin-top:.6rem" data-live="fx">{asOf}</p></Head>
+  <Section>
+    <form class="panel conv" id="fx">
+      <div class="field"><label for="fx-n">{t('Amount')}</label><input class="input big" type="number" id="fx-n" value="100" min="0" step="any" inputmode="decimal" /></div>
+      <div class="field"><label for="fx-a">{t('From')}</label><select class="input" id="fx-a">{list.map(([c, m]) => <option value={c} selected={c === 'USD'}>{c}, {t(m.name)}</option>)}</select></div>
+      <button type="button" class="btn quiet" data-swap aria-label={l('Swap', 'অদলবদল')}>⇄</button>
+      <div class="field"><label for="fx-b">{t('To')}</label><select class="input" id="fx-b">{list.map(([c, m]) => <option value={c} selected={c === 'BDT'}>{c}, {t(m.name)}</option>)}</select></div>
+      <div class="res"><output class="out" for="fx-n fx-a fx-b">৳ {i.n(100 / r.USD, 2)}</output><p class="dim" data-unit></p></div>
+    </form>
+  </Section>
+  <Section title={t('Remittance corridors')} sub={t('What one unit is worth in Taka - the currencies Bangladeshis abroad send home most.')}>
+    <ul class="corr num">{corridors.map((c) => <li><span>{t(currencies[c].name)}</span><b class="out" data-fx={`${c}:inv:2`}>৳ {i.n(1 / r[c], 2)}</b></li>)}</ul>
+  </Section>
+  <Section title={t('Full rate table')}><div class="table"><table><thead><tr><th>{t('Currency')}</th><th>{t('Code')}</th><th class="r">{t('1 unit in ৳')}</th><th class="r">{t('৳1 in units')}</th></tr></thead>
+    <tbody>{list.filter(([c]) => c !== 'BDT').map(([c, m]) => <tr><td>{t(m.name)}</td><td>{c}</td><td class="r" data-fx={`${c}:inv:4`}>৳ {i.n(1 / r[c], 4)}</td><td class="r" data-fx={`${c}:per:6`}>{i.n(r[c], 6)}</td></tr>)}</tbody></table></div>
+    <p class="note" style="margin-top:1.5rem">{t('These are mid-market reference rates. Banks, exchange houses and remittance operators apply their own spread and fees, and Bangladesh Bank sets the official interbank rate. Check with your bank before making a transfer.')}</p>
+  </Section>
+  <Section title={t('Using this converter well')}><div class="cols" style="--min:24rem">
+    <div><h3>{tx('💡 Mid-market vs. what you actually get')}</h3><p style="margin-top:.5rem">{t("The rate shown here is the mid-market rate - the midpoint between the buy and sell price on the wholesale currency market, with no markup added. A bank, exchange house or mobile remittance service always applies its own spread on top, and sometimes a flat fee as well, so the amount that lands in a beneficiary's account is a little less than a simple mid-market calculation suggests. Comparing the effective rate an operator actually offers against the mid-market rate here is the easiest way to see how competitive it is.")}</p></div>
+    <div><h3>{tx('🏦 Why the Taka is managed, not freely floating')}</h3><p style="margin-top:.5rem">{t("Bangladesh Bank, the central bank, oversees the exchange rate regime rather than leaving the Taka to float entirely freely, intervening from time to time to smooth large swings and to manage the country's foreign exchange reserves. This matters most for remittances and import bills, which is why the rate quoted by a bank or a mobile money service can differ slightly from both the mid-market rate and from what a rival operator quotes on the same day.")}</p></div>
+  </div></Section>
+  <script is:inline type="application/json" id="rates" set:html={JSON.stringify(r)} />
+</Base>
+<style>
+  .conv { display: grid; grid-template-columns: 1fr 1.2fr auto 1.2fr; gap: 1rem; align-items: end; } .res { grid-column: 1 / -1; } .conv .btn { font-size: 1.3rem; min-height: 3rem; }
+  .corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1.5rem 2rem; } .corr b { display: block; font-size: 2rem; }
+  @media (max-width: 48rem) { .conv { grid-template-columns: minmax(0, 1fr); } .conv .btn { justify-self: start; } }
+</style>
+<script>
+  import { load } from '../../scripts/live';
+  const $ = (s: string) => document.querySelector<any>(s), n = $('#fx-n'), a = $('#fx-a'), b = $('#fx-b'), out = $('#fx output'), unit = $('[data-unit]'), bn = document.documentElement.lang === 'bn';
+  let rates: Record<string, number> = JSON.parse($('#rates').textContent);
+  const num = (v: number) => { const s = v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 6 : 2 }); return bn ? s.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : s; };
+  const run = () => { const one = rates[b.value] / rates[a.value], v = parseFloat(n.value); out.textContent = isFinite(v) ? `${num(v * one)} ${b.value}` : '–'; unit.textContent = `${num(1)} ${a.value} = ${num(one)} ${b.value}`; };
+  [n, a, b].forEach((e) => e.addEventListener('input', run));
+  $('[data-swap]').addEventListener('click', () => { [a.value, b.value] = [b.value, a.value]; run(); });
+  run(); load().then((d) => { if (d) { rates = d.rates.rates; run(); } });
+</script>

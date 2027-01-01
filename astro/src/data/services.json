@@ -1,0 +1,432 @@
+{
+ "currencies": {
+  "BDT": {
+   "name": "Bangladeshi Taka",
+   "symbol": "৳",
+   "flag": "🇧🇩"
+  },
+  "USD": {
+   "name": "US Dollar",
+   "symbol": "$",
+   "flag": "🇺🇸"
+  },
+  "EUR": {
+   "name": "Euro",
+   "symbol": "€",
+   "flag": "🇪🇺"
+  },
+  "GBP": {
+   "name": "British Pound",
+   "symbol": "£",
+   "flag": "🇬🇧"
+  },
+  "INR": {
+   "name": "Indian Rupee",
+   "symbol": "₹",
+   "flag": "🇮🇳"
+  },
+  "SAR": {
+   "name": "Saudi Riyal",
+   "symbol": "﷼",
+   "flag": "🇸🇦"
+  },
+  "AED": {
+   "name": "UAE Dirham",
+   "symbol": "د.إ",
+   "flag": "🇦🇪"
+  },
+  "MYR": {
+   "name": "Malaysian Ringgit",
+   "symbol": "RM",
+   "flag": "🇲🇾"
+  },
+  "KWD": {
+   "name": "Kuwaiti Dinar",
+   "symbol": "د.ك",
+   "flag": "🇰🇼"
+  },
+  "QAR": {
+   "name": "Qatari Riyal",
+   "symbol": "ر.ق",
+   "flag": "🇶🇦"
+  },
+  "OMR": {
+   "name": "Omani Rial",
+   "symbol": "ر.ع",
+   "flag": "🇴🇲"
+  },
+  "BHD": {
+   "name": "Bahraini Dinar",
+   "symbol": ".د.ب",
+   "flag": "🇧🇭"
+  },
+  "SGD": {
+   "name": "Singapore Dollar",
+   "symbol": "S$",
+   "flag": "🇸🇬"
+  },
+  "AUD": {
+   "name": "Australian Dollar",
+   "symbol": "A$",
+   "flag": "🇦🇺"
+  },
+  "CAD": {
+   "name": "Canadian Dollar",
+   "symbol": "C$",
+   "flag": "🇨🇦"
+  },
+  "JPY": {
+   "name": "Japanese Yen",
+   "symbol": "¥",
+   "flag": "🇯🇵"
+  },
+  "CNY": {
+   "name": "Chinese Yuan",
+   "symbol": "¥",
+   "flag": "🇨🇳"
+  },
+  "KRW": {
+   "name": "South Korean Won",
+   "symbol": "₩",
+   "flag": "🇰🇷"
+  },
+  "CHF": {
+   "name": "Swiss Franc",
+   "symbol": "CHF",
+   "flag": "🇨🇭"
+  },
+  "TRY": {
+   "name": "Turkish Lira",
+   "symbol": "₺",
+   "flag": "🇹🇷"
+  },
+  "PKR": {
+   "name": "Pakistani Rupee",
+   "symbol": "₨",
+   "flag": "🇵🇰"
+  },
+  "LKR": {
+   "name": "Sri Lankan Rupee",
+   "symbol": "Rs",
+   "flag": "🇱🇰"
+  },
+  "NPR": {
+   "name": "Nepalese Rupee",
+   "symbol": "₨",
+   "flag": "🇳🇵"
+  },
+  "THB": {
+   "name": "Thai Baht",
+   "symbol": "฿",
+   "flag": "🇹🇭"
+  },
+  "IDR": {
+   "name": "Indonesian Rupiah",
+   "symbol": "Rp",
+   "flag": "🇮🇩"
+  },
+  "ZAR": {
+   "name": "South African Rand",
+   "symbol": "R",
+   "flag": "🇿🇦"
+  },
+  "RUB": {
+   "name": "Russian Ruble",
+   "symbol": "₽",
+   "flag": "🇷🇺"
+  },
+  "BRL": {
+   "name": "Brazilian Real",
+   "symbol": "R$",
+   "flag": "🇧🇷"
+  },
+  "SEK": {
+   "name": "Swedish Krona",
+   "symbol": "kr",
+   "flag": "🇸🇪"
+  },
+  "NOK": {
+   "name": "Norwegian Krone",
+   "symbol": "kr",
+   "flag": "🇳🇴"
+  },
+  "NZD": {
+   "name": "New Zealand Dollar",
+   "symbol": "NZ$",
+   "flag": "🇳🇿"
+  }
+ },
+ "fallbackRates": {
+  "BDT": 1,
+  "USD": 0.0082,
+  "EUR": 0.0076,
+  "GBP": 0.00648,
+  "INR": 0.715,
+  "SAR": 0.03076,
+  "AED": 0.03012,
+  "MYR": 0.0361,
+  "KWD": 0.00251,
+  "QAR": 0.02986,
+  "OMR": 0.00316,
+  "BHD": 0.00309,
+  "SGD": 0.01096,
+  "AUD": 0.01252,
+  "CAD": 0.01128,
+  "JPY": 1.245,
+  "CNY": 0.0588,
+  "KRW": 11.18,
+  "CHF": 0.0071,
+  "TRY": 0.322,
+  "PKR": 2.305,
+  "LKR": 2.46,
+  "NPR": 1.144,
+  "THB": 0.276,
+  "IDR": 132.5,
+  "ZAR": 0.148,
+  "RUB": 0.742,
+  "BRL": 0.0448,
+  "SEK": 0.0812,
+  "NOK": 0.0845,
+  "NZD": 0.01372
+ },
+ "units": {
+  "bhori": {
+   "label": "Bhori (ভরি)",
+   "grams": 11.6638038
+  },
+  "ana": {
+   "label": "Ana (আনা)",
+   "grams": 0.7289877
+  },
+  "roti": {
+   "label": "Roti (রতি)",
+   "grams": 0.121498
+  },
+  "gram": {
+   "label": "Gram (গ্রাম)",
+   "grams": 1
+  },
+  "tola": {
+   "label": "Tola (তোলা)",
+   "grams": 11.6638038
+  },
+  "ounce": {
+   "label": "Troy ounce",
+   "grams": 31.1034768
+  }
+ },
+ "clocks": [
+  {
+   "city": "Dhaka",
+   "zone": "Asia/Dhaka",
+   "flag": "🇧🇩"
+  },
+  {
+   "city": "Kolkata",
+   "zone": "Asia/Kolkata",
+   "flag": "🇮🇳"
+  },
+  {
+   "city": "Kathmandu",
+   "zone": "Asia/Kathmandu",
+   "flag": "🇳🇵"
+  },
+  {
+   "city": "Karachi",
+   "zone": "Asia/Karachi",
+   "flag": "🇵🇰"
+  },
+  {
+   "city": "Colombo",
+   "zone": "Asia/Colombo",
+   "flag": "🇱🇰"
+  },
+  {
+   "city": "Yangon",
+   "zone": "Asia/Yangon",
+   "flag": "🇲🇲"
+  },
+  {
+   "city": "Bangkok",
+   "zone": "Asia/Bangkok",
+   "flag": "🇹🇭"
+  },
+  {
+   "city": "Singapore",
+   "zone": "Asia/Singapore",
+   "flag": "🇸🇬"
+  },
+  {
+   "city": "Kuala Lumpur",
+   "zone": "Asia/Kuala_Lumpur",
+   "flag": "🇲🇾"
+  },
+  {
+   "city": "Jakarta",
+   "zone": "Asia/Jakarta",
+   "flag": "🇮🇩"
+  },
+  {
+   "city": "Hong Kong",
+   "zone": "Asia/Hong_Kong",
+   "flag": "🇭🇰"
+  },
+  {
+   "city": "Beijing",
+   "zone": "Asia/Shanghai",
+   "flag": "🇨🇳"
+  },
+  {
+   "city": "Tokyo",
+   "zone": "Asia/Tokyo",
+   "flag": "🇯🇵"
+  },
+  {
+   "city": "Seoul",
+   "zone": "Asia/Seoul",
+   "flag": "🇰🇷"
+  },
+  {
+   "city": "Sydney",
+   "zone": "Australia/Sydney",
+   "flag": "🇦🇺"
+  },
+  {
+   "city": "Auckland",
+   "zone": "Pacific/Auckland",
+   "flag": "🇳🇿"
+  },
+  {
+   "city": "Riyadh",
+   "zone": "Asia/Riyadh",
+   "flag": "🇸🇦"
+  },
+  {
+   "city": "Dubai",
+   "zone": "Asia/Dubai",
+   "flag": "🇦🇪"
+  },
+  {
+   "city": "Doha",
+   "zone": "Asia/Qatar",
+   "flag": "🇶🇦"
+  },
+  {
+   "city": "Kuwait City",
+   "zone": "Asia/Kuwait",
+   "flag": "🇰🇼"
+  },
+  {
+   "city": "Muscat",
+   "zone": "Asia/Muscat",
+   "flag": "🇴🇲"
+  },
+  {
+   "city": "Istanbul",
+   "zone": "Europe/Istanbul",
+   "flag": "🇹🇷"
+  },
+  {
+   "city": "Moscow",
+   "zone": "Europe/Moscow",
+   "flag": "🇷🇺"
+  },
+  {
+   "city": "Rome",
+   "zone": "Europe/Rome",
+   "flag": "🇮🇹"
+  },
+  {
+   "city": "Paris",
+   "zone": "Europe/Paris",
+   "flag": "🇫🇷"
+  },
+  {
+   "city": "Berlin",
+   "zone": "Europe/Berlin",
+   "flag": "🇩🇪"
+  },
+  {
+   "city": "London",
+   "zone": "Europe/London",
+   "flag": "🇬🇧"
+  },
+  {
+   "city": "New York",
+   "zone": "America/New_York",
+   "flag": "🇺🇸"
+  },
+  {
+   "city": "Toronto",
+   "zone": "America/Toronto",
+   "flag": "🇨🇦"
+  },
+  {
+   "city": "Chicago",
+   "zone": "America/Chicago",
+   "flag": "🇺🇸"
+  },
+  {
+   "city": "Los Angeles",
+   "zone": "America/Los_Angeles",
+   "flag": "🇺🇸"
+  },
+  {
+   "city": "São Paulo",
+   "zone": "America/Sao_Paulo",
+   "flag": "🇧🇷"
+  },
+  {
+   "city": "Johannesburg",
+   "zone": "Africa/Johannesburg",
+   "flag": "🇿🇦"
+  },
+  {
+   "city": "UTC",
+   "zone": "UTC",
+   "flag": "🌐"
+  }
+ ],
+ "sunMeta": {
+  "First light": {
+   "bn": "ভোরের আলো",
+   "emoji": "🌆",
+   "note": "Civil dawn - the sky begins to lighten"
+  },
+  "Sunrise": {
+   "bn": "সূর্যোদয়",
+   "emoji": "🌅",
+   "note": "The sun's upper edge clears the horizon"
+  },
+  "Golden hour ends": {
+   "bn": "সোনালি আলো",
+   "emoji": "📸",
+   "note": "Warm, low light ends as the sun climbs"
+  },
+  "Solar noon": {
+   "bn": "মধ্যাহ্ন",
+   "emoji": "☀️",
+   "note": "The sun is at its highest point"
+  },
+  "Golden hour begins": {
+   "bn": "সোনালি আলো",
+   "emoji": "🌇",
+   "note": "The best light of the afternoon returns"
+  },
+  "Sunset": {
+   "bn": "সূর্যাস্ত",
+   "emoji": "🌆",
+   "note": "The sun drops below the horizon"
+  },
+  "Last light": {
+   "bn": "গোধূলি",
+   "emoji": "🌌",
+   "note": "Civil dusk - daylight is gone"
+  },
+  "Day length": {
+   "bn": "দিনের দৈর্ঘ্য",
+   "emoji": "⏳",
+   "note": "Hours between sunrise and sunset"
+  }
+ }
+}

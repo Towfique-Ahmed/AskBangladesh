@@ -1,0 +1,45 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Head from '../../../components/Head.astro';
+import Locator from '../../../components/Locator.astro';
+import Section from '../../../components/Section.astro';
+import Facts from '../../../components/Facts.astro';
+import Stats from '../../../components/Stats.astro';
+import Faq from '../../../components/Faq.astro';
+import { i18n, itemPaths, rtrimDot, type Lang } from '../../../lib/i18n';
+import { districtBy, paths, universities } from '../../../lib/data';
+import { abs, addr, geo, ld } from '../../../lib/seo';
+export const getStaticPaths = () => itemPaths(universities, (u) => paths.university(u).split('/')[1]);
+const { lang, item: u } = Astro.props as { lang: Lang; item: any };
+const i = i18n(lang), { t, tf } = i, path = paths.university(u), nm = i.name(u), desc = i.f(u, 'desc') as string, est = i.d(u.established);
+const cat = u.category === 'public' ? 'Public' : 'Private', catL = i.bn ? t(cat) : cat.toLowerCase(), d = districtBy.get(u.district), dn = d ? i.name(d) : u.district;
+const rel = [...new Set([...universities.filter((x) => x.district === u.district), ...universities.filter((x) => x.category === u.category)])].filter((x) => x !== u).slice(0, 6);
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Universities'), path: 'universities' }, { name: nm }];
+const qa: [string, string][] = [
+  [tf('When was %s established?', nm), tf('%s was established in %s.', nm, est)],
+  [tf('Where is %s located?', nm), tf('%s is located in %s, %s district, Bangladesh.', nm, u.city, dn)],
+  [tf('Is %s a public or private university?', nm), tf('%s is a %s university in Bangladesh.', nm, catL)],
+];
+if (u.admission) qa.push([tf('How can I get admission into %s?', nm), t(u.admission)]);
+if (u.programs?.length) qa.push([tf('What programmes does %s offer?', nm), tf('%s offers programmes including %s.', nm, u.programs.slice(0, 5).map(t).join(', '))]);
+const seo = { title: tf('%s (%s) - Bangladesh Universities', nm, u.short), description: tf('%s. Established %s, located in %s, a %s university in Bangladesh.', rtrimDot(desc), est, u.city, catL), type: 'article', crumbs,
+  ld: [ld.thing({ '@type': 'CollegeOrUniversity', name: nm, alternateName: u.short, description: desc, url: abs(i, path), foundingDate: String(u.established), sameAs: u.website ? [u.website] : [], geo: geo(u.lat, u.lon), address: addr(u.city) }), ld.faq(qa)] };
+const stats = [[t('Established'), est], u.students > 0 && [t('Students'), i.n(u.students) + '+'], u.faculties > 0 && [t('Faculties / schools'), i.n(u.faculties)], u.departments > 0 && [t('Departments'), i.n(u.departments)]].filter(Boolean) as [string, string][];
+---
+<Base lang={lang} path={path} seo={seo}>
+  <Head lang={lang} title={`${nm} (${u.short})`} alt={i.other(u)} altLang={i.bn ? 'en' : 'bn'} crumbs={crumbs} lead={desc}><Locator slot="art" districts={[u.district]} pins={[u]} /></Head>
+  <Section><Stats items={stats} /></Section>
+  <Section><div class="split">
+    <div class="prose">
+      {u.history && <Fragment><h2>{t('History')}</h2><p>{i.f(u, 'history')}</p></Fragment>}
+      {u.campus && <Fragment><h2>{t('Campus')}</h2><p>{i.f(u, 'campus')}</p></Fragment>}
+      {u.admission && <Fragment><h2>{t('Admission')}</h2><p>{t(u.admission)}</p></Fragment>}
+      {u.programs?.length > 0 && <Fragment><h2>{t('Programs & faculties')}</h2><ul>{u.programs.map((x: string) => <li>{t(x)}</li>)}</ul></Fragment>}
+      {u.notable_alumni?.length > 0 && <Fragment><h2>{t('Notable alumni')}</h2><ul>{(i.bn && u.alumni_bn?.length ? u.alumni_bn : u.notable_alumni).map((x: string) => <li>{x}</li>)}</ul></Fragment>}
+    </div>
+    <div><Facts rows={[[t('Category'), t(cat)], [t('Type'), t(u.type)], [t('City / area'), u.city], [t('District'), dn, d && i.url(paths.district(d))], d && [t('Division'), t(d.division), i.url(paths.division(d.division))], u.motto && [t('Motto'), t(u.motto)], [t('Coordinates'), i.coords(u.lat, u.lon)]]} />
+      {u.website && <p style="margin-top:1.2rem"><a class="btn" href={u.website} target="_blank" rel="noopener noreferrer">{t('Official website →').replace(/\s*→$/, '')}</a></p>}</div>
+  </div></Section>
+  <Section title={t('More universities like this')} more={[t('All universities →'), i.url('universities')]}><div class="tags">{rel.map((x) => <a class="tag" href={i.url(paths.university(x))}>{i.name(x)}</a>)}</div></Section>
+  <Faq title={tf('Frequently asked questions about %s', nm)} qa={qa} />
+</Base>

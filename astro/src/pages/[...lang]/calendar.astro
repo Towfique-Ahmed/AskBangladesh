@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { ld, pageSeo } from '../../lib/seo';
+import { BN_MONTHS, SEASONS } from '../../lib/bangla';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, crumbs = [{ name: t('Home'), path: '' }, { name: l('Calendar', 'ক্যালেন্ডার') }];
+const hol = [['02-21', 'International Mother Language Day', 'আন্তর্জাতিক মাতৃভাষা দিবস'], ['03-26', 'Independence Day', 'স্বাধীনতা দিবস'], ['04-14', 'Pohela Boishakh (Bengali New Year)', 'পহেলা বৈশাখ'], ['05-01', 'May Day', 'মে দিবস'], ['08-15', 'National Mourning Day', 'জাতীয় শোক দিবস'], ['12-16', 'Victory Day', 'বিজয় দিবস'], ['12-25', 'Christmas Day', 'বড়দিন']];
+const dm = (s: string) => { const [m, d] = s.split('-').map(Number); return `${i.d(d)} ${i.month(m - 1)}`; };
+---
+<Base lang={lang} path="calendar" english seo={{ ...pageSeo(i, 'calendar'), crumbs, ld: [ld.app(i, 'Bangladesh Calendar - Bangla & English', 'Bangla (Bengali) and English Gregorian calendar side by side with the six seasons and national holidays of Bangladesh.', 'calendar')] }}>
+  <Head lang={lang} title={l('Bangla & English Calendar', 'বাংলা ও ইংরেজি ক্যালেন্ডার')} crumbs={crumbs} motif="lotus">
+    <p class="out" style="margin:1.2rem 0 0" data-bangla>&nbsp;</p><p class="alt" data-date>&nbsp;</p>
+    <p class="lead">{l('Bangladesh keeps two calendars: the Gregorian for official business, and the Bangla (Bangabda) for culture and farming. The Bangla year begins on 14 April, Pohela Boishakh.', 'বাংলাদেশে দুটি পঞ্জিকা চলে: দাপ্তরিক কাজে গ্রেগরীয়, আর সংস্কৃতি ও কৃষিতে বঙ্গাব্দ। বাংলা বছর শুরু হয় ১৪ এপ্রিল, পহেলা বৈশাখে।')}</p>
+  </Head>
+  <Section title={l('This month, both ways', 'এ মাস, দুই পঞ্জিকায়')}>
+    <div class="cal panel" data-cal><div class="bar"><button class="btn quiet" type="button" data-go="-1" aria-label={l('Previous month', 'আগের মাস')}>‹</button><h3 aria-live="polite">&nbsp;</h3><button class="btn quiet" type="button" data-go="1" aria-label={l('Next month', 'পরের মাস')}>›</button></div><div class="days" role="presentation"></div></div>
+  </Section>
+  <Section title={l('Twelve months, six seasons', 'বারো মাস, ছয় ঋতু')}><div class="seas">{SEASONS.map((s, k) => <div class={`s${k}`}><h3>{l(s.en, s.bn)}</h3><p>{l(s.gloss, s.noteBn)}</p>{BN_MONTHS.slice(k * 2, k * 2 + 2).map((m) => <p><b>{l(m.en, m.bn)}</b><br />{l('from', 'শুরু')} {dm(m.start)}, {i.n(m.days)}{m.leap ? l(' or 30', ' বা ৩০') : ''} {l('days', 'দিন')}</p>)}</div>)}</div></Section>
+  <Section title={l('National holidays', 'জাতীয় দিবস')} sub={l('Fixed dates, observed every year.', 'নির্দিষ্ট তারিখে, প্রতি বছর।')}><dl class="facts">{hol.map(([d, en, bn]) => <div><dt>{dm(d)}</dt><dd>{l(en, bn)}</dd></div>)}</dl>
+    <p class="note" style="margin-top:1.5rem">{l('Islamic holidays (Eid ul-Fitr, Eid ul-Adha, Shab-e-Barat) and Durga Puja follow the moon, so their dates move each year. Check the government gazette for exact dates.', 'ঈদ, শবে বরাত ও দুর্গাপূজা চাঁদ অনুযায়ী হয়, তাই তারিখ প্রতি বছর বদলায়। সঠিক তারিখের জন্য সরকারি গেজেট দেখুন।')}</p></Section>
+  <Section title={l('Where the Bangla calendar comes from', 'বাংলা পঞ্জিকা কোথা থেকে এল')}><div class="prose">
+    <p>The Bangla calendar (Bangabda, বঙ্গাব্দ) is a solar calendar, unlike the lunar Hijri calendar used for Islamic observances. Its year count is traditionally linked to the reign of the Mughal emperor Akbar, who in the sixteenth century had court astronomer Fathullah Shirazi combine the existing Hijri lunar calendar with the solar Hindu calendar already in use in Bengal. The result let land revenue, which followed the harvest and therefore the sun, be collected on a schedule that stayed fixed to the seasons.</p>
+    <p>The modern form goes back to a 1966 reform proposed by the Bangla Academy under Muhammad Shahidullah, which fixed the new year on 14 April. Bangladesh revised it again in 2019: the first six months now have 31 days and Falgun has 29, or 30 in a leap year, so that 21 February, 26 March and 16 December fall on the same Bangla dates they did in 1952 and 1971. West Bengal still uses an older version, so the new year can fall a day apart across the border.</p>
+    <p>Because the calendar is agricultural at heart, its months still track the farming year. Rural almanacs (panjika) are consulted for weddings, sowing and harvest across much of Bangladesh and West Bengal.</p>
+  </div></Section>
+</Base>
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; gap: 1rem; } .bar h3 { text-align: center; font-size: 1.5rem; } .bar .btn { font-size: 1.5rem; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .days :global(span) { text-align: center; color: var(--ink-2); padding: .3rem 0; } .days :global(div) { background: var(--ground); border-radius: 6px; padding: .5rem .3rem; text-align: center; line-height: 1.2; } .days :global(b) { display: block; font-size: 1.35rem; } .days :global(small) { color: var(--accent); font-size: .95rem; } .days :global(.now) { background: var(--red); color: #fff; } .days :global(.now small) { color: #fff; }
+  .seas { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 4px; } .seas > div { padding: 1.2rem 1.1rem; border-radius: 8px; color: #fff; } .seas p { margin: .6rem 0 0; line-height: 1.4; } .s0 { background: #b5331c; } .s1 { background: #1c4f86; } .s2 { background: #0b7285; } .s3 { background: #8a5a06; } .s4 { background: #3d4f74; } .s5 { background: #b0285f; }
+</style>
+<script>
+  import { BN_MONTHS, bangla } from '../../lib/bangla';
+  import { dhaka } from '../../lib/sun';
+  const bn = document.documentElement.lang === 'bn', D = '০১২৩৪৫৬৭৮৯', B = (n: number) => String(n).replace(/\d/g, (d) => D[+d]), dig = (n: number) => (bn ? B(n) : String(n)), loc = bn ? 'bn-BD' : 'en-GB';
+  const now = dhaka(), t = bangla(now); document.querySelector('[data-bangla]')!.textContent = bn ? `${B(t.d)} ${BN_MONTHS[t.m].bn} ${B(t.y)}` : `${t.d} ${BN_MONTHS[t.m].en} ${t.y}`;
+  const cal = document.querySelector('[data-cal]')!, head = cal.querySelector('h3')!, days = cal.querySelector('.days')!; let y = now.getUTCFullYear(), m = now.getUTCMonth();
+  const draw = () => {
+    const a = new Date(Date.UTC(y, m, 1)), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), p = bangla(a), q = bangla(new Date(Date.UTC(y, m, n))), nm = (k: number) => (bn ? BN_MONTHS[k].bn : BN_MONTHS[k].en);
+    head.textContent = `${new Intl.DateTimeFormat(loc, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(a)} / ${nm(p.m)} – ${nm(q.m)} ${dig(q.y)}`;
+    const wd = Array.from({ length: 7 }, (_, k) => `<span>${new Intl.DateTimeFormat(loc, { timeZone: 'UTC', weekday: 'short' }).format(Date.UTC(2023, 0, 1 + k))}</span>`);
+    const cells = Array.from({ length: n }, (_, k) => { const d = new Date(Date.UTC(y, m, k + 1)), b = bangla(d), on = +d === Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()); return `<div class="${on ? 'now' : ''}"${k ? '' : ` style="grid-column-start:${a.getUTCDay() + 1}"`}><b>${dig(k + 1)}</b><small lang="bn">${B(b.d)}</small></div>`; });
+    days.innerHTML = wd.join('') + cells.join('');
+  };
+  cal.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { const d = new Date(Date.UTC(y, m + +b.dataset.go!, 1)); y = d.getUTCFullYear(); m = d.getUTCMonth(); draw(); })); draw();
+</script>

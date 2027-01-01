@@ -1,0 +1,14 @@
+---
+import { i18n, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const i = i18n(lang);
+---
+<div class="search" data-search data-empty={i.l('Nothing found. Try a district, a river, “gold” or “999”.', 'কিছু পাওয়া যায়নি। একটি জেলা, নদী, “সোনা” বা “৯৯৯” লিখে দেখুন।')}>
+  <form action={i.url('search')} role="search">
+    <label class="sr" for={id}>{i.t('Search everything about Bangladesh')}</label>
+    <input id={id} name="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={id + '-hits'} placeholder={i.l('A district, a river, a fare, a hotline…', 'জেলা, নদী, ভাড়া, হটলাইন…')} />
+    <button class="btn">{i.t('Search')}</button>
+  </form>
+  <div class="hits" id={id + '-hits'} role="listbox" aria-label={i.t('Search')} hidden></div>
+</div>

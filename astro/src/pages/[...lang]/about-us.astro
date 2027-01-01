@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { abs, ld, pageSeo, SITE } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('About Us') }];
+const rules = [['Data first', 'Numbers come from official sources - the Bangladesh Bureau of Statistics, Bangladesh Bank and government portals - not from other blogs.'], ['Kept current', 'Rates, office holders and figures are reviewed on a schedule, so a page you read today reflects the country today.'], ['Free and open', 'No paywalls, no sign-up walls. Every tool and dataset on the site is available to anyone who lands on it.'], ['Fast on any phone', 'Most visitors read on mobile data, so pages are built light and load quickly on a slow connection.'], ['Plain English', 'No jargon and no filler. If a fact needs context to make sense, we give the context.'], ['Open to corrections', 'Found an error or have data to share? Contact us and we will look into it.']];
+---
+<Base lang={lang} path="about-us" cloth="green" english seo={{ ...pageSeo(i, 'about-us'), type: 'article', crumbs, ld: [ld.thing({ '@type': 'AboutPage', name: 'About AskBangladesh', url: abs(i, 'about-us'), publisher: { '@id': SITE + '/#organization' }, author: { '@type': 'Person', name: 'Towfique Ahmed', url: abs(i, 'about-us') } })] }}>
+  <Head lang={lang} title={t('About Us')} crumbs={crumbs} motif="person" lead="AskBangladesh is a small, independent project with one job: make reliable information about Bangladesh easy to find, easy to read and free for everyone." />
+  <Section><div class="split" lang="en"><div class="prose">
+    <h2>Towfique Ahmed, founder</h2>
+    <p>Towfique Ahmed is the founder of AskBangladesh.com. In my own words, the web has been an integral part of my working life for well over a decade. I have built and shipped many sites, both simple and complex, and I have spent years helping other people fix theirs.</p>
+    <p>Along the way I kept hitting the same wall: finding clear, accurate, up-to-date information about Bangladesh in English was far harder than it should be. Facts sat in scanned PDFs, half-abandoned government pages and news articles that contradicted each other. I accidentally got caught up in collecting that data myself - districts, upazilas, population, symbols, history - and eventually launched AskBangladesh with a simple thought, <em>“put data first; let people choose what they want.”</em></p>
+    <p>Everything published here is checked against official sources and updated as the country changes. I am continually learning and improving how we source and verify things to reduce any inaccuracies. If you spot something wrong, tell me - I would rather fix it than defend it.</p>
+    <p><a class="btn" href="https://www.linkedin.com/in/towfiq28/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p>
+  </div><div class="rows">{rules.map(([h, p]) => <div class="row"><h3>{h}</h3><p>{p}</p></div>)}</div></div></Section>
+  <Section title="What the site actually covers"><div class="cols" lang="en">
+    <div><h3>The datasets</h3><p style="margin-top:.4rem">Hand-compiled reference data rather than a single external feed: the 8 divisions and 64 districts with their upazilas and coordinates; the national profile, symbols, government and religions; every President and Prime Minister since 1971; universities; and travel destinations. Each lives in its own file so it can be checked and corrected independently.</p></div>
+    <div><h3>The live tools</h3><p style="margin-top:.4rem">A currency converter against 30 world currencies, a BAJUS-style gold and silver board, sunrise and sunset computed from each district’s own coordinates, and a world clock and time-zone converter. These update automatically.</p></div>
+    <div><h3>How things are kept current</h3><p style="margin-top:.4rem">Structural facts are revisited whenever an official source updates them, such as a new census or an election result. Exchange rates and gold prices refresh from live sources, with a dated snapshot kept as a fallback. Anything time-sensitive says so on the page.</p></div>
+  </div></Section>
+</Base>

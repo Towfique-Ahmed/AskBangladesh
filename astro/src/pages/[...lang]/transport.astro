@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { districtBy, places } from '../../lib/data';
+import { addr, geo, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t } = i, crumbs = [{ name: t('Home'), path: '' }, { name: t('Transport') }];
+const span = (f: string) => { const v = f.replace(/,/g, '').match(/\d+/g)!.map(Number); return [v[0], v[v.length - 1]]; };
+// Fares run from 10 to 9,000 taka, so the scale is logarithmic.
+const pos = (v: number) => (Math.log10(v / 10) / 3) * 100;
+const modes = [...places.transport].sort((a: any, b: any) => span(a.fare)[0] - span(b.fare)[0] || span(a.fare)[1] - span(b.fare)[1]);
+const max = Math.max(...places.roads.map((r: any) => r.length));
+const city = (n: string) => { const d = districtBy.get(n); return d ? i.name(d) : n; };
+---
+<Base lang={lang} path="transport" seo={{ ...pageSeo(i, 'transport'), type: 'article', crumbs, ld: [ld.list('National Highways of Bangladesh', places.roads.map((r: any) => ({ '@type': 'Thing', name: `${r.code} - ${r.name}`, description: r.note }))), ld.list('Airports in Bangladesh', places.airports.map((a: any) => ({ '@type': 'Airport', name: a.name, iataCode: a.code, address: addr(a.city), geo: geo(a.lat, a.lon) })))] }}>
+  <Head lang={lang} title={t('Roads, rails and rivers')} crumbs={crumbs} motif="wheel" lead={t('Bangladesh moves by every means at once - rickshaws and metro trains, overnight launches down the Meghna and eight-lane expressways over the capital. Here is how it all fits together, and what it costs.')} />
+  <Section title={t('How people travel')} sub={t('Typical fares, and what to know before you get in.')}>
+    <div class="fares"><div class="scale num" aria-hidden="true">{[10, 100, 1000, 10000].map((v) => <span style={`left:${pos(v)}%`}>৳{i.n(v)}</span>)}</div>
+      <div class="rows">{modes.map((m: any) => { const [a, b] = span(m.fare); return <div class="row"><div><h3>{t(m.mode)}</h3><span class="dim" lang={i.bn ? 'en' : 'bn'}>{i.bn ? m.mode : m.bn}</span></div>
+        <div><div class="track"><i style={`left:${pos(a)}%;width:${Math.max(3, pos(b) - pos(a))}%`}></i></div><p><b>{i.d(m.fare)}</b> {i.d(t(m.where))}. {t(m.tip)}</p></div></div>; })}</div></div>
+  </Section>
+  <Section title={t('National highways')} sub={t('The N-numbered corridors that hold the country together.')}>
+    <div class="rows">{places.roads.map((r: any) => <div class="row road"><b class="code">{r.code}</b><div><h3>{t(r.name)}</h3><p>{t(r.note)}</p><div class="tar" style={`width:${(r.length / max) * 100}%`}></div></div><b class="num">{i.n(r.length)} {t('km')}</b></div>)}</div>
+  </Section>
+  <Section title={t('The projects that changed the map')}><div class="cols">{places.megaprojects.map((m: any) => <div><b class="out" style="font-size:2.1rem">{i.d(t(m.stat))}</b><h3>{t(m.name)}</h3><p class="dim" style="margin-top:.3rem">{t('Opened')} {i.d(m.opened)}. {t(m.note)}</p></div>)}</div></Section>
+  <Section title={t('Airports')}><div class="table"><table><thead><tr><th>{t('Airport')}</th><th>{t('Code')}</th><th>{t('City')}</th><th>{t('Type')}</th></tr></thead><tbody>{places.airports.map((a: any) => <tr><td><b>{t(a.name)}</b></td><td>{a.code}</td><td>{city(a.city)}</td><td>{t(a.type)}</td></tr>)}</tbody></table></div></Section>
+  <Section title={t('Sea and land ports')}><div class="cols">{places.ports.map((p: any) => <div><h3>{t(p.name)}</h3><p class="dim" style="margin:.2rem 0 0">{t(p.type)}. {t(p.note)}</p></div>)}</div>
+    <p class="note" style="margin-top:2rem" set:html={t('Train tickets go on sale exactly ten days before travel at <strong>eticket.railway.gov.bd</strong> and sell out within minutes on Eid weeks. Intercity bus and launch tickets are easiest through Shohoz, BusBD or the operator’s own counter.')} />
+  </Section>
+</Base>
+<style>
+  .fares .row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: .6rem 2rem; }
+  .scale { position: relative; height: 1.8rem; margin-left: 16rem; color: var(--ink-2); font-size: .92rem; } .scale span { position: absolute; transform: translateX(-50%); } .scale span:first-child { transform: none; } .scale span:last-child { transform: translateX(-100%); }
+  .track { height: .9rem; position: relative; margin: .4rem 0 .6rem; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 15px) center / 100% 2px no-repeat; } .track i { position: absolute; inset-block: 0; border-radius: 4px; background: var(--cloth); }
+  .row p b { color: var(--ink); margin-right: .3rem; }
+  .road { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: start; } .code { background: var(--green); color: #fff; text-align: center; border-radius: 5px; padding: .25rem; font-size: 1.15rem; }
+  .tar { height: .8rem; margin-top: .7rem; border-radius: 3px; background: repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 24px) center / 100% 2px no-repeat #3b4a45; }
+  @media (max-width: 48rem) { .fares .row { grid-template-columns: 1fr; } .scale { margin-left: 0; } }
+</style>

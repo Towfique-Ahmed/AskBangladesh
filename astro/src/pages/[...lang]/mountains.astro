@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Head from '../../components/Head.astro';
+import Section from '../../components/Section.astro';
+import Faq from '../../components/Faq.astro';
+import { i18n, langPaths, type Lang } from '../../lib/i18n';
+import { districtBy, paths, places } from '../../lib/data';
+import { geo, ld, pageSeo } from '../../lib/seo';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const i = i18n(lang), { t, l } = i, M: any[] = [...places.mountains].sort((a, b) => b.height - a.height);
+const crumbs = [{ name: t('Home'), path: '' }, { name: t('Geography'), path: 'geography' }, { name: l('Mountains', 'পাহাড়') }];
+const qa: [string, string][] = [
+  ['What is the highest mountain in Bangladesh?', 'Saka Haphong is the highest peak in Bangladesh at 1,052 metres, in Bandarban district near the Myanmar border.'],
+  ['Where are the mountains of Bangladesh?', 'Almost every peak in Bangladesh stands in the Chittagong Hill Tracts - the districts of Bandarban, Rangamati and Khagrachhari in the south-east.'],
+  ['Is Keokradong the highest peak of Bangladesh?', 'No. Keokradong at 986 m was long believed to be the highest, but later surveys established Saka Haphong (Mowdok Mual) at 1,052 m as the true summit.'],
+];
+// The range, drawn to scale: each peak at its true height, tallest in the middle.
+const order = M.map((m, k) => ({ m, k })).sort((a, b) => (a.k % 2 ? -1 : 1) * (a.k + 1) - (b.k % 2 ? -1 : 1) * (b.k + 1));
+const W = 1200, step = W / M.length, y = (h: number) => 400 - h * 0.3;
+---
+<Base lang={lang} path="mountains" english seo={{ ...pageSeo(i, 'mountains'), type: 'article', crumbs, ld: [ld.list('Highest mountains of Bangladesh', M.map((m) => ({ '@type': 'Mountain', name: m.name, description: m.note, geo: geo(m.lat, m.lon) }))), ld.faq(qa)] }}>
+  <Head lang={lang} title={t('Mountains of Bangladesh')} crumbs={crumbs} motif="hill" lead={l('Bangladesh is overwhelmingly flat delta, but its south-eastern corner rises into the Chittagong Hill Tracts. The highest summit, Saka Haphong at 1,052 m, sits on the ridge along the Myanmar border.', 'বাংলাদেশ মূলত সমতল বদ্বীপ, তবে দক্ষিণ-পূর্ব কোণে পার্বত্য চট্টগ্রামে গিয়ে ভূমি উঁচু হয়েছে। সর্বোচ্চ চূড়া সাকা হাফং, ১,০৫২ মিটার, মিয়ানমার সীমান্তের শৈলশিরায়।')} />
+  <Section title={l('The range, to scale', 'মাপ অনুযায়ী পাহাড়শ্রেণি')}>
+    <div class="range"><svg viewBox={`0 0 ${W} 440`} role="img" aria-label={l('Peaks drawn to their relative heights', 'আপেক্ষিক উচ্চতায় আঁকা চূড়া')}>
+      {[250, 500, 750, 1000].map((h) => <g><path d={`M0 ${y(h)}H${W}`} class="grid" /><text x="0" y={y(h) - 6} class="lab">{i.n(h)} m</text></g>)}
+      {[...order.map((o, n) => ({ ...o, n }))].sort((a, b) => b.k - a.k).map(({ m, k, n }) => { const x = step * (n + 0.5); return <g><path d={`M${x - step * 0.95} 400L${x - step * 0.3} ${y(m.height * 0.62)}L${x} ${y(m.height)}L${x + step * 0.34} ${y(m.height * 0.58)}L${x + step * 0.95} 400Z`} fill={k === 0 ? 'var(--red)' : 'var(--green)'} opacity={k === 0 ? 1 : 0.62 + (n % 2) * 0.2} /><text x={x} y={y(m.height) - 10} class="pk">{i.n(m.height)}</text><text x={x} y={n % 2 ? 434 : 418} class="nm">{m.name}</text></g>; })}
+    </svg></div>
+  </Section>
+  <Section title={l('Every peak, highest first', 'সব চূড়া, উঁচু থেকে নিচু')}><div class="rows">{M.map((m) => { const d = districtBy.get(m.district); return <div class="row pkrow"><b class="out num">{i.n(m.height)} m</b><div><h3>{m.name}</h3>{m.alt && m.alt !== m.name && <p class="small">{l('Also called', 'অন্য নাম')} {m.alt}</p>}<p>{m.note}</p>{m.trek_info && <p class="small">{m.trek_info}</p>}</div><p><a href={i.url(paths.district(d))}>{i.name(d)}</a><br />{m.range}</p></div>; })}</div></Section>
+  <Faq title={l('Questions about the mountains of Bangladesh', 'বাংলাদেশের পাহাড় নিয়ে প্রশ্ন')} qa={qa} />
+</Base>
+<style>
+  .range { overflow-x: auto; } .range svg { min-width: 56rem; width: 100%; } .grid { stroke: var(--line); stroke-width: 2; stroke-dasharray: 9 7; } text { font: 550 14px var(--font); fill: var(--ink-2); } .pk { font-size: 19px; font-weight: 720; fill: var(--ink); text-anchor: middle; } .nm { text-anchor: middle; fill: var(--ink); }
+  .pkrow { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 13rem; gap: .4rem 1.5rem; } .pkrow .out { font-size: 2rem; white-space: nowrap; } .pkrow p + p { margin-top: .3rem; }
+  @media (max-width: 48rem) { .pkrow { grid-template-columns: 1fr; } }
+</style>
